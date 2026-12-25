@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# Runs the whole story on Stellar testnet with throwaway keys and test tokens.
+export PATH=$HOME/.cargo/bin:$HOME/.local/bin:$PATH
+export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$HOME/casefreeze-target}
+export STELLAR_NETWORK=testnet
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$ROOT/contracts/freeze" || exit 1
+LOG=$ROOT/testnet-run.log
+: > "$LOG"
+say() { echo "$*" | tee -a "$LOG"; }
+die() { say "STOPPED: $*"; exit 1; }
+WINDOW=90
+COOLDOWN=180
+U=10000000 # stroops in one unit
+
+stellar contract build >/tmp/cf-build.log 2>&1 || { tail -20 /tmp/cf-build.log; die build; }
+WASM=$CARGO_TARGET_DIR/wasm32v1-none/release/casefreeze.wasm
+say "wasm: $(stat -c %s "$WASM") bytes"
+
+# Six accounts, funded at the same time.
+RUN=cf$(date +%s)
+for n in issuer one two reviewer holder other; do
+  stellar keys generate "$RUN-$n" --fund >/tmp/$RUN-$n.log 2>&1 &
+done
+wait
+addr() { stellar keys address "$RUN-$1"; }
+ISSUER=$(addr issuer); ONE=$(addr one); TWO=$(addr two); REVIEWER=$(addr reviewer); HOLDER=$(addr holder); OTHER=$(addr other)
+ASSET="FAIR:$ISSUER"
+say "issuer: $ISSUER"; say "holder: $HOLDER"
+
+# tx <label> <command>: must succeed.
+tx() { local l=$1; shift; out=$("$@" 2>&1) || { say "$out"; die "$l"; }; say "ok      $l"; }
+# refused <expected error> <label> <command>: must fail, and for that reason.
+refused() {
+  local want=$1 l=$2; shift 2
+  out=$("$@" 2>&1) && die "$l was allowed"
+  echo "$out" | grep -qF "$want" || { say "$out"; die "$l failed, but not with $want"; }
+  say "refused $l -> $want"
+}
+
+tx "issuer can revoke and claw back" stellar tx new set-options --source "$RUN-issuer" --set-revocable --set-clawback-enabled
+tx "holder trusts FAIR" stellar tx new change-trust --source "$RUN-holder" --line "$ASSET"
+tx "other trusts FAIR" stellar tx new change-trust --source "$RUN-other" --line "$ASSET"
+tx "holder receives 1000 units" stellar tx new payment --source "$RUN-issuer" --destination "$HOLDER" --asset "$ASSET" --amount $((1000*U))
+# A standing sell offer made BEFORE any freeze.
+tx "holder offers 100 FAIR for XLM" stellar tx new manage-sell-offer --source "$RUN-holder" --selling "$ASSET" --buying native --amount $((100*U)) --price 1:1
+
+SAC=$(stellar contract asset deploy --asset "$ASSET" --source "$RUN-issuer" 2>/tmp/$RUN-sac.log) || { cat /tmp/$RUN-sac.log; die "asset contract"; }
+say "asset contract: $SAC"
+RULES=$(stellar contract deploy --wasm "$WASM" --source "$RUN-issuer" -- --token "$SAC" --officers "[\"$ONE\",\"$TWO\"]" --reviewer "$REVIEWER" --emergency_window $WINDOW --cooldown $COOLDOWN 2>/tmp/$RUN-rules.log) || { cat /tmp/$RUN-rules.log; die "rules contract"; }
+say "rules contract: $RULES"
+tx "asset admin handed to the rules contract" stellar contract invoke --id "$SAC" --source "$RUN-issuer" -- set_admin --new_admin "$RULES"
+
+call() { local who=$1; shift; stellar contract invoke --id "$RULES" --source "$RUN-$who" --send=yes -- "$@"; }
+read_() { stellar contract invoke --id "$RULES" --source "$RUN-other" --send=no -- "$@" 2>/dev/null; }
+h() { printf '%s' "$1" | sha256sum | cut -c1-64; }
+pay() { stellar tx new payment --source "$RUN-holder" --destination "$OTHER" --asset "$ASSET" --amount $U; }
+horizon() { curl -s -m 30 "https://horizon-testnet.stellar.org/accounts/$HOLDER$1"; } # used only to report what happened
+fair() { horizon "" | python3 -c 'import sys,json; print(next(b["balance"] for b in json.load(sys.stdin)["balances"] if b.get("asset_code")=="FAIR"))'; }
+offers() { horizon /offers | python3 -c 'import sys,json; r=json.load(sys.stdin)["_embedded"]["records"]; print([o["amount"] for o in r])'; }
+flags() { stellar tx new set-trustline-flags --source "$RUN-issuer" --trustor "$HOLDER" --asset "$ASSET" "$@"; }
+# open <label> <command>: a call that returns a new case number, kept in ID.
+open() { local l=$1; shift; ID=$("$@" 2>/tmp/$RUN-open.log) || { cat /tmp/$RUN-open.log; die "$l"; }; say "ok      $l: case $ID"; }
+# Officer one sends the call; officer two is named by key alias so the CLI can add their signature.
+ordered() { call one freeze_with_order --officer "$ONE" --second "$RUN-two" --holder "$HOLDER" --reason "$(h "$1")" --order "$(h "order $1")" --court "$2"; }
+two_release() { call one release --officer "$ONE" --second "$RUN-two" --case_id "$1"; }
+
+say "--- one officer, emergency"
+tx "holder can send before any freeze" pay
+refused 'Error(Contract, #2)' "a stranger freezing" call other freeze --officer "$OTHER" --holder "$HOLDER" --reason "$(h x)"
+FIRST_AT=$(date +%s)
+open "officer one froze the holder" call one freeze --officer "$ONE" --holder "$HOLDER" --reason "$(h 'reason 1')"
+refused 'SrcNotAuthorized' "frozen holder sending" pay
+before=$(fair)
+if out=$(stellar tx new manage-buy-offer --source "$RUN-other" --selling native --buying "$ASSET" --amount $((10*U)) --price 1:1 2>&1); then
+  say "FINDING buying from the frozen holder's old offer was accepted"
+else
+  say "FINDING buying from the frozen holder's old offer failed: $(echo "$out" | head -3)"
+fi
+sleep 6
+say "frozen holder's FAIR before $before, after $(fair); offer left: $(offers)"
+refused 'Error(Contract, #8)' "lifting before the window ends" call other release_expired --case_id "$ID"
+say "waiting $WINDOW s for the unconfirmed freeze to expire"; sleep $((WINDOW + 10))
+refused 'Error(Contract, #7)' "confirming after the window" call two confirm --officer "$TWO" --case_id "$ID" --order "$(h o)" --court false
+tx "anyone lifts the expired freeze" call other release_expired --case_id "$ID"
+tx "holder can send again" pay
+refused 'Error(Contract, #13)' "one officer freezing the same holder again" call one freeze --officer "$ONE" --holder "$HOLDER" --reason "$(h again)"
+
+say "--- two officers, appeal accepted"
+open "two officers freeze with an order" ordered "reason 2" false
+tx "holder appeals" call holder appeal --case_id "$ID" --appeal "$(h 'appeal 2')"
+tx "reviewer accepts the appeal" call reviewer decide --case_id "$ID" --upheld false --decision "$(h 'decision 2')"
+tx "holder can send after the appeal" pay
+
+say "--- court order, reviewer disagrees"
+open "two officers freeze with a court order" ordered "reason 3" true
+tx "holder appeals" call holder appeal --case_id "$ID" --appeal "$(h 'appeal 3')"
+tx "reviewer records disagreement" call reviewer decide --case_id "$ID" --upheld false --decision "$(h 'decision 3')"
+refused 'SrcNotAuthorized' "holder sending while the court order stands" pay
+refused 'Error(Contract, #6)' "one officer releasing it" call one withdraw --officer "$ONE" --case_id "$ID"
+tx "two officers release it" two_release "$ID"
+tx "holder can send again" pay
+
+say "--- full revoke by the issuer"
+open "two officers freeze with an order" ordered "reason 4" false
+say "offers while frozen by the rules: $(offers)"
+tx "issuer also fully revokes" flags --clear-authorize-to-maintain-liabilities
+sleep 6
+say "offers after the full revoke: $(offers); FAIR still held: $(fair)"
+tx "two officers release after a full revoke" two_release "$ID"
+tx "holder can send again" pay
+
+say "--- cooldown over, then going around the rules"
+left=$((FIRST_AT + WINDOW + COOLDOWN + 15 - $(date +%s)))
+if [ "$left" -gt 0 ]; then say "waiting $left s for the cooldown"; sleep "$left"; fi
+open "officer one can freeze alone again" call one freeze --officer "$ONE" --holder "$HOLDER" --reason "$(h 'reason 5')"
+refused 'Error(Contract, #6)' "the same officer confirming" call one confirm --officer "$ONE" --case_id "$ID" --order "$(h o)" --court false
+tx "officer two attaches an order" call two confirm --officer "$TWO" --case_id "$ID" --order "$(h 'order 5')" --court false
+say "bypassed before the issuer acts: $(read_ bypassed --holder "$HOLDER")"
+tx "issuer unfreezes with its own key, going around the rules" flags --set-authorize --clear-authorize-to-maintain-liabilities
+say "bypassed after: $(read_ bypassed --holder "$HOLDER")"
+say "DONE"
