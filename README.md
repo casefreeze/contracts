@@ -80,5 +80,5 @@ Needs Rust, the Stellar CLI and WSL or Linux.
 ```bash
 bash scripts/test.sh          # unit tests
 bash scripts/testnet.sh       # the whole story on testnet with throwaway keys
-bash scripts/break-check.sh   # breaks ten rules and expects the tests to notice
+bash scripts/break-check.sh   # breaks twelve rules and expects the tests to notice
 ```

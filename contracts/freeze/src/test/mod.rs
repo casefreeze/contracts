@@ -2,6 +2,7 @@
 
 mod limits;
 mod rules;
+mod signatures;
 mod take;
 
 use super::*;
@@ -22,6 +23,7 @@ pub struct World {
     pub admin: StellarAssetClient<'static>,
     pub one: Address,
     pub two: Address,
+    pub reviewer: Address,
     pub holder: Address,
     pub other: Address,
 }
@@ -46,7 +48,14 @@ pub fn world() -> World {
     let officers = vec![&env, one.clone(), two.clone()];
     let id = env.register(
         CaseFreeze,
-        (token.clone(), officers, reviewer, WINDOW, COOLDOWN, NOTICE),
+        (
+            token.clone(),
+            officers,
+            reviewer.clone(),
+            WINDOW,
+            COOLDOWN,
+            NOTICE,
+        ),
     );
     let admin = StellarAssetClient::new(&env, &token);
     let holder = Address::generate(&env);
@@ -60,6 +69,7 @@ pub fn world() -> World {
         env,
         one,
         two,
+        reviewer,
         holder,
         other,
     }
