@@ -8,9 +8,9 @@ The kit and record repositories have their own.
 - [x] 0.1 Case rules with unit tests
 - [x] 0.2 Whole story run on testnet
 - [x] 0.3 Product, architecture and issue documents
-- [~] 0.4 Name picked (CaseFreeze); publishing the repositories
+- [x] 0.4 Name picked (CaseFreeze); three public repositories (25 December 2026)
 - [x] 0.5 Licence, security policy, contributing guide, issue and PR templates
-- [~] 0.6 CI: format, lint, tests, roadmap check (written, first run not seen yet)
+- [x] 0.6 CI: format, lint, tests, roadmap check (first run passed 25 December 2026)
 - [x] 0.7 Contract split into modules, folders for all three repositories
 
 ## Phase 1: Close the holes in the rules
