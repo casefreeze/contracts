@@ -16,10 +16,10 @@ The kit and record repositories have their own.
 ## Phase 1: Close the holes in the rules
 
 - [x] 1.1 One officer cannot repeat a freeze to get around the time limit
-- [~] 1.2 Two-officer release run on testnet; a refused appeal not yet
+- [x] 1.2 Two-officer release and a refused appeal run on testnet
 - [ ] 1.3 Test removing and re-adding the trustline during a case, then handle it
-- [ ] 1.4 Test clawback while offers are open
-- [ ] 1.5 Clawback under an ordered case
+- [x] 1.4 Clawback while offers are open: tokens on sale cannot be taken until a full revoke (testnet)
+- [x] 1.5 Clawback under an ordered case, after a notice period
 - [ ] 1.6 Hand back the admin role; change officers
 - [ ] 1.7 Keep case storage alive
 - [ ] 1.8 Case dates, how it ended, and a way to list cases

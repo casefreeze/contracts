@@ -11,6 +11,8 @@
 //! * The holder can appeal once per case. A reviewer who rejects the freeze releases it, except on
 //!   a court order, which only two officers can release.
 //! * The holder stays frozen while any of their cases is open.
+//! * Two officers can take tokens back only on a case with an order, only after the notice period,
+//!   and not while an appeal is unanswered unless the order is from a court.
 //!
 //! Only fingerprints (hashes) of reasons, orders and appeals are stored, never their text.
 #![no_std]
@@ -23,7 +25,7 @@ pub use types::{Case, Config, Error};
 use soroban_sdk::{
     contract, contractimpl, panic_with_error, token::StellarAssetClient, Address, BytesN, Env, Vec,
 };
-use types::{Appealed, Confirmed, Decided, Key};
+use types::{Appealed, Confirmed, Decided, Key, Taken};
 
 #[contract]
 pub struct CaseFreeze;
@@ -37,6 +39,7 @@ impl CaseFreeze {
         reviewer: Address,
         emergency_window: u64,
         cooldown: u64,
+        notice: u64,
     ) {
         let repeated = officers
             .iter()
@@ -47,6 +50,7 @@ impl CaseFreeze {
             || officers.contains(&reviewer)
             || emergency_window == 0
             || cooldown == 0
+            || notice == 0
         {
             panic_with_error!(e, Error::BadSetup);
         }
@@ -56,6 +60,7 @@ impl CaseFreeze {
             reviewer,
             emergency_window,
             cooldown,
+            notice,
         };
         e.storage().instance().set(&Key::Config, &config);
     }
@@ -81,6 +86,8 @@ impl CaseFreeze {
                 reason,
                 order: None,
                 court: false,
+                ordered_at: 0,
+                taken: 0,
                 expires_at,
                 appeal: None,
                 decision: None,
@@ -110,6 +117,8 @@ impl CaseFreeze {
                 reason,
                 order: Some(order.clone()),
                 court,
+                ordered_at: e.ledger().timestamp(),
+                taken: 0,
                 expires_at: 0,
                 appeal: None,
                 decision: None,
@@ -140,6 +149,7 @@ impl CaseFreeze {
         }
         case.order = Some(order.clone());
         case.court = court;
+        case.ordered_at = e.ledger().timestamp();
         case.expires_at = 0;
         cases::save(e, case_id, &case);
         Confirmed {
@@ -174,6 +184,36 @@ impl CaseFreeze {
         cases::two_officers(e, &officer, &second);
         let case = cases::get_open(e, case_id);
         cases::close(e, case_id, case);
+    }
+
+    /// Two officers take tokens back under an ordered case. The case stays open.
+    pub fn clawback(e: &Env, officer: Address, second: Address, case_id: u64, amount: i128) {
+        let config = cases::two_officers(e, &officer, &second);
+        let mut case = cases::get_open(e, case_id);
+        if case.order.is_none() {
+            panic_with_error!(e, Error::NoOrder);
+        }
+        if e.ledger().timestamp() < case.ordered_at + config.notice {
+            panic_with_error!(e, Error::NoticeRunning);
+        }
+        if !case.court && case.appeal.is_some() && case.decision.is_none() {
+            panic_with_error!(e, Error::AppealPending);
+        }
+        if amount <= 0 {
+            panic_with_error!(e, Error::BadAmount);
+        }
+        let token = StellarAssetClient::new(e, &config.token);
+        if token.try_clawback(&case.holder, &amount).is_err() {
+            panic_with_error!(e, Error::TokenRefused);
+        }
+        case.taken += amount;
+        cases::save(e, case_id, &case);
+        Taken {
+            holder: case.holder,
+            case_id,
+            amount,
+        }
+        .publish(e);
     }
 
     pub fn appeal(e: &Env, case_id: u64, appeal: BytesN<32>) {

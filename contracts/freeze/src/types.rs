@@ -20,6 +20,16 @@ pub enum Error {
     AlreadyDecided = 12,
     /// One officer froze this holder too recently to do it again alone.
     TooSoon = 13,
+    /// Tokens can only be taken back on a case that has an order.
+    NoOrder = 14,
+    /// The holder still has time to object.
+    NoticeRunning = 15,
+    /// The holder's appeal has no answer yet.
+    AppealPending = 16,
+    /// The token contract refused: not enough to take (open offers hold some), or clawback was
+    /// not enabled for this holder.
+    TokenRefused = 17,
+    BadAmount = 18,
 }
 
 #[contracttype]
@@ -30,6 +40,8 @@ pub struct Config {
     pub reviewer: Address,
     pub emergency_window: u64,
     pub cooldown: u64,
+    /// Seconds after an order before any tokens can be taken back.
+    pub notice: u64,
 }
 
 #[contracttype]
@@ -41,6 +53,10 @@ pub struct Case {
     pub order: Option<BytesN<32>>,
     /// The order comes from a court or agency.
     pub court: bool,
+    /// When the order was attached. Zero while the case has none.
+    pub ordered_at: u64,
+    /// Total taken back under this case.
+    pub taken: i128,
     /// Zero once the case has an order.
     pub expires_at: u64,
     pub appeal: Option<BytesN<32>>,
@@ -89,6 +105,14 @@ pub struct Decided {
     pub case_id: u64,
     pub upheld: bool,
     pub decision: BytesN<32>,
+}
+
+#[contractevent]
+pub struct Taken {
+    #[topic]
+    pub holder: Address,
+    pub case_id: u64,
+    pub amount: i128,
 }
 
 #[contractevent]

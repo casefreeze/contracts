@@ -144,27 +144,26 @@ fn a_bad_setup_is_refused() {
     let env = Env::default();
     let (a, b) = (Address::generate(&env), Address::generate(&env));
     let c = Address::generate(&env);
-    for (officers, reviewer, window, cooldown) in [
-        (vec![&env, a.clone()], b.clone(), WINDOW, COOLDOWN),
-        (
-            vec![&env, a.clone(), a.clone()],
-            b.clone(),
-            WINDOW,
-            COOLDOWN,
-        ),
-        (
-            vec![&env, a.clone(), b.clone()],
-            a.clone(),
-            WINDOW,
-            COOLDOWN,
-        ),
-        (vec![&env, a.clone(), b.clone()], c.clone(), 0, COOLDOWN),
-        (vec![&env, a.clone(), b.clone()], c.clone(), WINDOW, 0),
-    ] {
+    let pair = vec![&env, a.clone(), b.clone()];
+    let made = |officers, reviewer, window, cooldown, notice| {
         let token = Address::generate(&env);
-        let made = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
-            env.register(CaseFreeze, (token, officers, reviewer, window, cooldown))
-        }));
-        assert!(made.is_err());
-    }
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
+            env.register(
+                CaseFreeze,
+                (token, officers, reviewer, window, cooldown, notice),
+            )
+        }))
+        .is_ok()
+    };
+    // Without this one, the refusals below could all be failing for another reason.
+    assert!(made(pair.clone(), c.clone(), WINDOW, COOLDOWN, NOTICE));
+
+    let one = vec![&env, a.clone()];
+    let twice = vec![&env, a.clone(), a.clone()];
+    assert!(!made(one, b.clone(), WINDOW, COOLDOWN, NOTICE));
+    assert!(!made(twice, b.clone(), WINDOW, COOLDOWN, NOTICE));
+    assert!(!made(pair.clone(), a.clone(), WINDOW, COOLDOWN, NOTICE));
+    assert!(!made(pair.clone(), c.clone(), 0, COOLDOWN, NOTICE));
+    assert!(!made(pair.clone(), c.clone(), WINDOW, 0, NOTICE));
+    assert!(!made(pair, c, WINDOW, COOLDOWN, 0));
 }

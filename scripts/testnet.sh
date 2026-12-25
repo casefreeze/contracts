@@ -11,6 +11,7 @@ say() { echo "$*" | tee -a "$LOG"; }
 die() { say "STOPPED: $*"; exit 1; }
 WINDOW=90
 COOLDOWN=180
+NOTICE=60
 U=10000000 # stroops in one unit
 
 stellar contract build >/tmp/cf-build.log 2>&1 || { tail -20 /tmp/cf-build.log; die build; }
@@ -47,7 +48,7 @@ tx "holder offers 100 FAIR for XLM" stellar tx new manage-sell-offer --source "$
 
 SAC=$(stellar contract asset deploy --asset "$ASSET" --source "$RUN-issuer" 2>/tmp/$RUN-sac.log) || { cat /tmp/$RUN-sac.log; die "asset contract"; }
 say "asset contract: $SAC"
-RULES=$(stellar contract deploy --wasm "$WASM" --source "$RUN-issuer" -- --token "$SAC" --officers "[\"$ONE\",\"$TWO\"]" --reviewer "$REVIEWER" --emergency_window $WINDOW --cooldown $COOLDOWN 2>/tmp/$RUN-rules.log) || { cat /tmp/$RUN-rules.log; die "rules contract"; }
+RULES=$(stellar contract deploy --wasm "$WASM" --source "$RUN-issuer" -- --token "$SAC" --officers "[\"$ONE\",\"$TWO\"]" --reviewer "$REVIEWER" --emergency_window $WINDOW --cooldown $COOLDOWN --notice $NOTICE 2>/tmp/$RUN-rules.log) || { cat /tmp/$RUN-rules.log; die "rules contract"; }
 say "rules contract: $RULES"
 tx "asset admin handed to the rules contract" stellar contract invoke --id "$SAC" --source "$RUN-issuer" -- set_admin --new_admin "$RULES"
 
@@ -109,6 +110,25 @@ sleep 6
 say "offers after the full revoke: $(offers); FAIR still held: $(fair)"
 tx "two officers release after a full revoke" two_release "$ID"
 tx "holder can send again" pay
+
+say "--- taking tokens back"
+take() { call one clawback --officer "$ONE" --second "$RUN-two" --case_id "$ID" --amount "$1"; }
+balance() { stellar contract invoke --id "$SAC" --source "$RUN-other" --send=no -- balance --id "$HOLDER" 2>/dev/null | tr -d '"'; }
+tx "holder offers 50 FAIR for XLM" stellar tx new manage-sell-offer --source "$RUN-holder" --selling "$ASSET" --buying native --amount $((50*U)) --price 1:1
+open "two officers freeze with an order" ordered "reason 6" false
+refused 'Error(Contract, #15)' "taking before the notice period ends" take $((10*U))
+tx "holder appeals" call holder appeal --case_id "$ID" --appeal "$(h 'appeal 6')"
+say "waiting $NOTICE s for the notice period"; sleep $((NOTICE + 10))
+refused 'Error(Contract, #16)' "taking while the appeal has no answer" take $((10*U))
+tx "reviewer refuses the appeal" call reviewer decide --case_id "$ID" --upheld true --decision "$(h 'decision 6')"
+tx "two officers take 10 units" take $((10*U))
+REST=$(balance)
+say "balance: $REST stroops, open offers: $(offers)"
+refused 'Error(Contract, #17)' "taking everything while some is on sale" take "$REST"
+tx "issuer fully revokes, removing the offer" flags --clear-authorize-to-maintain-liabilities
+tx "two officers take the rest" take "$REST"
+say "balance after: $(balance) stroops"
+tx "two officers release" two_release "$ID"
 
 say "--- cooldown over, then going around the rules"
 left=$((FIRST_AT + WINDOW + COOLDOWN + 15 - $(date +%s)))

@@ -2,6 +2,7 @@
 
 mod limits;
 mod rules;
+mod take;
 
 use super::*;
 use soroban_sdk::{
@@ -12,6 +13,7 @@ use soroban_sdk::{
 
 pub const WINDOW: u64 = 1000;
 pub const COOLDOWN: u64 = 5000;
+pub const NOTICE: u64 = 300;
 
 pub struct World {
     pub env: Env,
@@ -34,6 +36,7 @@ pub fn world() -> World {
     let issuer = Address::generate(&env);
     let sac = env.register_stellar_asset_contract_v2(issuer);
     sac.issuer().set_flag(IssuerFlags::RevocableFlag);
+    sac.issuer().set_flag(IssuerFlags::ClawbackEnabledFlag);
     let token = sac.address();
     let (one, two, reviewer) = (
         Address::generate(&env),
@@ -43,7 +46,7 @@ pub fn world() -> World {
     let officers = vec![&env, one.clone(), two.clone()];
     let id = env.register(
         CaseFreeze,
-        (token.clone(), officers, reviewer, WINDOW, COOLDOWN),
+        (token.clone(), officers, reviewer, WINDOW, COOLDOWN, NOTICE),
     );
     let admin = StellarAssetClient::new(&env, &token);
     let holder = Address::generate(&env);

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Breaks seven rules in a throwaway copy. The tests must notice every one.
+# Breaks ten rules in a throwaway copy. The tests must notice every one.
 export PATH=$HOME/.cargo/bin:$HOME/.local/bin:$PATH
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$HOME/casefreeze-target}
 SRC=$(cd "$(dirname "$0")/../contracts/freeze" && pwd)
@@ -22,5 +22,8 @@ break_rule cases.rs 'who.require_auth();' ''
 break_rule lib.rs 'panic_with_error!(e, Error::TooSoon);' ''
 break_rule lib.rs 'if !upheld && !case.court {' 'if !upheld {'
 break_rule lib.rs $'let case = cases::get_open(e, case_id);\n        if case.order.is_some() {' $'let case = cases::get_open(e, case_id);\n        if false {'
+break_rule lib.rs 'panic_with_error!(e, Error::NoOrder);' ''
+break_rule lib.rs 'panic_with_error!(e, Error::NoticeRunning);' ''
+break_rule lib.rs 'panic_with_error!(e, Error::AppealPending);' ''
 
 cargo test -j3 2>&1 | grep -E "^error|FAILED|test result"
