@@ -1,13 +1,13 @@
-wasm: 14354 bytes
-issuer: GBBOHCCPYOVIJG2LY4QF4DBPJVICAHQ7ANC5V6OT7UTKWKZ4I5NSAAHJ
-holder: GAVIAGWX6SRYW5Z5ATMDMSY2KE3ARDKA5Y3Z6KUQ5XJOGGUBJIGIL2RJ
+wasm: 15776 bytes
+issuer: GCU57XBLEN4IC3ZFYP47FCLP7EV4JWGCO2V3E7GNBYJYYWR7UOV3WMXJ
+holder: GB4OZZHBQAKF4BK556VNIRAPFHJWHTMIAARS62OTRVNNGS57EU3HNKDD
 ok      issuer can revoke and claw back
 ok      holder trusts FAIR
 ok      other trusts FAIR
 ok      holder receives 1000 units
 ok      holder offers 100 FAIR for XLM
-asset contract: CCIDJGNLQ2XT4SOB2RMEPYQD4NY3FEFPPYD5EN76ILXST7IH7FLJWV22
-rules contract: CBE2A5LFJVMHNNV7C2ID2SSASD46JJLN6Y4J3HJNZBYUH7GWR6Z6YEBL
+asset contract: CDMKSAMZDFAWMNJSLRRRRGS3ROTUYQH7DW5DIWA6LQPS6ZUCAENNH2AA
+rules contract: CD7NBKSRNSYVCWXIY5I2OOJY7CLBF4BCYGFEAR5KR5J73YPZRDHAMFQW
 ok      asset admin handed to the rules contract
 --- one officer, emergency
 ok      holder can send before any freeze
@@ -61,12 +61,28 @@ ok      issuer fully revokes, removing the offer
 ok      two officers take the rest
 balance after: 0 stroops
 ok      two officers release
+--- a frozen holder deletes the trustline
+ok      two officers freeze with an order: case 6
+ok      holder deletes the empty trustline
+ok      no trustline, nothing to use (bypassed: false)
+ok      holder adds it again
+ok      the new trustline is not frozen (bypassed: true)
+ok      one officer applies the case again
+ok      frozen again (bypassed: false)
+ok      holder deletes the trustline again
+ok      two officers can still release the case
+ok      holder adds the trustline back
 --- cooldown over, then going around the rules
-ok      officer one can freeze alone again: case 6
+ok      officer one can freeze alone again: case 7
 refused the same officer confirming -> Error(Contract, #6)
 ok      officer two attaches an order
 bypassed before the issuer acts: false
 ok      issuer unfreezes with its own key, going around the rules
 bypassed after: true
-cases recorded: 6
+cases recorded: 7
+--- handing the admin role back
+refused handing back while a case is open -> Error(Contract, #19)
+ok      two officers release the last case
+ok      two officers and the reviewer hand the role back
+ok      the issuer is the admin again
 DONE

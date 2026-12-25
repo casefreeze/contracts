@@ -19,6 +19,7 @@ The issuer hands the freeze power to a contract. From then on, a freeze made thr
 - **An appeal.** The holder files it, a named reviewer answers it. A court order stays with the court.
 - **Taking tokens back** needs two officers, an order and a notice period, and waits for an unanswered appeal
   unless the order is from a court.
+- **A way out.** The issuer gets the power back with two officers and the reviewer, once no case is open.
 - **A public record**, including whether the issuer went around the contract with its own key.
 
 ```mermaid
@@ -34,7 +35,7 @@ stateDiagram-v2
 ## Proven on testnet (25 December 2026)
 
 Contract:
-[`CBE2A5LF…6YEBL`](https://stellar.expert/explorer/testnet/contract/CBE2A5LFJVMHNNV7C2ID2SSASD46JJLN6Y4J3HJNZBYUH7GWR6Z6YEBL).
+[`CD7NBKSR…MFQW`](https://stellar.expert/explorer/testnet/contract/CD7NBKSRNSYVCWXIY5I2OOJY7CLBF4BCYGFEAR5KR5J73YPZRDHAMFQW).
 Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the contract.
 
 | What happened | Result |
@@ -51,13 +52,19 @@ Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the c
 | The reviewer refuses the appeal, two officers take 10 tokens | taken |
 | Taking the whole balance while 50 are on sale | refused until a full revoke removed the offer |
 | The issuer unfreezes with its own key | the contract reported the bypass |
-| Reading the cases afterwards | six counted; closed ones say how they ended |
+| A frozen holder deletes the empty trustline and adds it back | allowed again, until an officer applied the case again |
+| Handing the power back while a case is open, then with none | refused, then the issuer was the admin again |
+| Reading the cases | seven counted; closed ones say how they ended |
 
-## One thing worth knowing about Stellar freezes
+## Two things worth knowing about Stellar freezes
 
 A freeze made through Stellar's asset contract leaves the holder's **existing sell offers open**. In the test, 10
 tokens sold from a frozen account. A second step by the issuer (a full revoke) removed the offer, and the case could
-still be released afterwards. The kit is planned to do both. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+still be released afterwards. The kit is planned to do both.
+
+A frozen holder with no balance can also **delete the trustline and add it back**, and the new one is not frozen.
+The contract lets an officer apply the case again, and reports the holder as going around it until then. See
+[docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## Three repositories
 
@@ -81,5 +88,5 @@ Needs Rust, the Stellar CLI and WSL or Linux.
 ```bash
 bash scripts/test.sh          # unit tests
 bash scripts/testnet.sh       # the whole story on testnet with throwaway keys
-bash scripts/break-check.sh   # breaks thirteen rules and expects the tests to notice
+bash scripts/break-check.sh   # breaks sixteen rules, one at a time, and expects the tests to notice each
 ```
