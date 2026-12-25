@@ -49,9 +49,9 @@ fn only_the_reviewer_can_decide() {
         only(&w, stranger, "decide", args.clone());
         assert!(w.rules.try_decide(&case, &false, &decision).is_err());
     }
-    assert!(!w.rules.case(&case).closed);
+    assert_eq!(w.rules.case(&case).ending, Ending::Open);
 
     only(&w, &w.reviewer, "decide", args);
     w.rules.decide(&case, &false, &decision);
-    assert!(w.rules.case(&case).closed);
+    assert_eq!(w.rules.case(&case).ending, Ending::AppealAccepted);
 }

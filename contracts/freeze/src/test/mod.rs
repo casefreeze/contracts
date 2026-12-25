@@ -1,6 +1,7 @@
 //! Shared setup for the tests.
 
 mod limits;
+mod records;
 mod rules;
 mod signatures;
 mod take;

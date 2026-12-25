@@ -44,6 +44,23 @@ pub struct Config {
     pub notice: u64,
 }
 
+/// How a case ended.
+#[contracttype]
+#[derive(Copy, Clone, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum Ending {
+    /// Still open: the holder is frozen under it.
+    Open = 0,
+    /// No order arrived in time.
+    Expired = 1,
+    /// One officer took back a freeze that had no order.
+    Withdrawn = 2,
+    /// Two officers released it.
+    Released = 3,
+    /// The reviewer agreed with the holder.
+    AppealAccepted = 4,
+}
+
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Case {
@@ -61,7 +78,11 @@ pub struct Case {
     pub expires_at: u64,
     pub appeal: Option<BytesN<32>>,
     pub decision: Option<BytesN<32>>,
-    pub closed: bool,
+    pub ending: Ending,
+    /// Ledger times. Zero until it happens.
+    pub opened_at: u64,
+    pub appealed_at: u64,
+    pub closed_at: u64,
 }
 
 #[contracttype]

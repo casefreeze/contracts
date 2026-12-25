@@ -66,6 +66,13 @@ open() { local l=$1; shift; ID=$("$@" 2>/tmp/$RUN-open.log) || { cat /tmp/$RUN-o
 ordered() { call one freeze_with_order --officer "$ONE" --second "$RUN-two" --holder "$HOLDER" --reason "$(h "$1")" --order "$(h "order $1")" --court "$2"; }
 two_release() { call one release --officer "$ONE" --second "$RUN-two" --case_id "$1"; }
 
+# recorded <case> <ending number> <meaning>: the stored case must say how it ended.
+recorded() {
+  out=$(read_ case --case_id "$1")
+  echo "$out" | grep -qF "\"ending\":$2" || { say "$out"; die "case $1 is not recorded as $3"; }
+  say "ok      case $1 is recorded as $3"
+}
+
 say "--- one officer, emergency"
 tx "holder can send before any freeze" pay
 refused 'Error(Contract, #2)' "a stranger freezing" call other freeze --officer "$OTHER" --holder "$HOLDER" --reason "$(h x)"
@@ -84,6 +91,7 @@ refused 'Error(Contract, #8)' "lifting before the window ends" call other releas
 say "waiting $WINDOW s for the unconfirmed freeze to expire"; sleep $((WINDOW + 10))
 refused 'Error(Contract, #7)' "confirming after the window" call two confirm --officer "$TWO" --case_id "$ID" --order "$(h o)" --court false
 tx "anyone lifts the expired freeze" call other release_expired --case_id "$ID"
+recorded 1 1 "expired"
 tx "holder can send again" pay
 refused 'Error(Contract, #13)' "one officer freezing the same holder again" call one freeze --officer "$ONE" --holder "$HOLDER" --reason "$(h again)"
 
@@ -92,6 +100,8 @@ open "two officers freeze with an order" ordered "reason 2" false
 tx "holder appeals" call holder appeal --case_id "$ID" --appeal "$(h 'appeal 2')"
 tx "reviewer accepts the appeal" call reviewer decide --case_id "$ID" --upheld false --decision "$(h 'decision 2')"
 tx "holder can send after the appeal" pay
+recorded 2 4 "closed by an accepted appeal"
+tx "anyone renews the storage of case 2" call other keep_alive --case_id 2
 
 say "--- court order, reviewer disagrees"
 open "two officers freeze with a court order" ordered "reason 3" true
@@ -100,6 +110,7 @@ tx "reviewer records disagreement" call reviewer decide --case_id "$ID" --upheld
 refused 'SrcNotAuthorized' "holder sending while the court order stands" pay
 refused 'Error(Contract, #6)' "one officer releasing it" call one withdraw --officer "$ONE" --case_id "$ID"
 tx "two officers release it" two_release "$ID"
+recorded "$ID" 3 "released by two officers"
 tx "holder can send again" pay
 
 say "--- full revoke by the issuer"
@@ -139,4 +150,5 @@ tx "officer two attaches an order" call two confirm --officer "$TWO" --case_id "
 say "bypassed before the issuer acts: $(read_ bypassed --holder "$HOLDER")"
 tx "issuer unfreezes with its own key, going around the rules" flags --set-authorize --clear-authorize-to-maintain-liabilities
 say "bypassed after: $(read_ bypassed --holder "$HOLDER")"
+say "cases recorded: $(read_ case_count)"
 say "DONE"

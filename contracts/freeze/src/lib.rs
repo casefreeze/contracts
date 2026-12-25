@@ -11,6 +11,7 @@
 //! * The holder can appeal once per case. A reviewer who rejects the freeze releases it, except on
 //!   a court order, which only two officers can release.
 //! * The holder stays frozen while any of their cases is open.
+//! * Each change keeps a case stored for 90 days. Anyone can renew it with `keep_alive`.
 //! * Two officers can take tokens back only on a case with an order, only after the notice period,
 //!   and not while an appeal is unanswered unless the order is from a court.
 //!
@@ -20,7 +21,7 @@
 mod cases;
 mod types;
 
-pub use types::{Case, Config, Error};
+pub use types::{Case, Config, Ending, Error};
 
 use soroban_sdk::{
     contract, contractimpl, panic_with_error, token::StellarAssetClient, Address, BytesN, Env, Vec,
@@ -77,6 +78,9 @@ impl CaseFreeze {
         e.storage()
             .persistent()
             .set(&blocked, &(expires_at + config.cooldown));
+        e.storage()
+            .persistent()
+            .extend_ttl(&blocked, cases::KEEP_FOR, cases::KEEP_FOR);
         cases::open(
             e,
             &config.token,
@@ -91,7 +95,10 @@ impl CaseFreeze {
                 expires_at,
                 appeal: None,
                 decision: None,
-                closed: false,
+                ending: Ending::Open,
+                opened_at: e.ledger().timestamp(),
+                appealed_at: 0,
+                closed_at: 0,
             },
         )
     }
@@ -122,7 +129,10 @@ impl CaseFreeze {
                 expires_at: 0,
                 appeal: None,
                 decision: None,
-                closed: false,
+                ending: Ending::Open,
+                opened_at: e.ledger().timestamp(),
+                appealed_at: 0,
+                closed_at: 0,
             },
         );
         Confirmed {
@@ -166,7 +176,7 @@ impl CaseFreeze {
         if case.order.is_some() || e.ledger().timestamp() < case.expires_at {
             panic_with_error!(e, Error::NotExpired);
         }
-        cases::close(e, case_id, case);
+        cases::close(e, case_id, case, Ending::Expired);
     }
 
     /// One officer can withdraw a freeze that has no order yet.
@@ -176,14 +186,14 @@ impl CaseFreeze {
         if case.order.is_some() {
             panic_with_error!(e, Error::SecondOfficerNeeded);
         }
-        cases::close(e, case_id, case);
+        cases::close(e, case_id, case, Ending::Withdrawn);
     }
 
     /// Two officers release any open case.
     pub fn release(e: &Env, officer: Address, second: Address, case_id: u64) {
         cases::two_officers(e, &officer, &second);
         let case = cases::get_open(e, case_id);
-        cases::close(e, case_id, case);
+        cases::close(e, case_id, case, Ending::Released);
     }
 
     /// Two officers take tokens back under an ordered case. The case stays open.
@@ -223,6 +233,7 @@ impl CaseFreeze {
             panic_with_error!(e, Error::AlreadyAppealed);
         }
         case.appeal = Some(appeal.clone());
+        case.appealed_at = e.ledger().timestamp();
         cases::save(e, case_id, &case);
         Appealed { case_id, appeal }.publish(e);
     }
@@ -247,12 +258,22 @@ impl CaseFreeze {
         .publish(e);
         // A court order stands even when the reviewer disagrees; the disagreement stays on record.
         if !upheld && !case.court {
-            cases::close(e, case_id, case);
+            cases::close(e, case_id, case, Ending::AppealAccepted);
         }
     }
 
     pub fn case(e: &Env, case_id: u64) -> Case {
         cases::get(e, case_id)
+    }
+
+    /// How many cases have ever been opened, numbered from 1.
+    pub fn case_count(e: &Env) -> u64 {
+        cases::total(e)
+    }
+
+    /// Anyone can renew a case's storage.
+    pub fn keep_alive(e: &Env, case_id: u64) {
+        cases::keep(e, case_id);
     }
 
     pub fn open_cases(e: &Env, holder: Address) -> u32 {

@@ -97,7 +97,7 @@ fn the_reviewer_cannot_release_a_court_order() {
     w.rules.decide(&id, &false, &hash(&w.env, 4));
     assert!(!w.can_send());
     let case = w.rules.case(&id);
-    assert!(!case.closed);
+    assert_eq!(case.ending, Ending::Open);
     assert_eq!(case.decision, Some(hash(&w.env, 4)));
     w.rules.release(&w.one, &w.two, &id);
     assert!(w.can_send());
