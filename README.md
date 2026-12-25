@@ -17,6 +17,8 @@ The issuer hands the freeze power to a contract. From then on, a freeze made thr
 - **An end.** An emergency freeze that nobody confirms can be lifted by anyone after a time limit, and one officer
   cannot simply freeze again.
 - **An appeal.** The holder files it, a named reviewer answers it. A court order stays with the court.
+- **Taking tokens back** needs two officers, an order and a notice period, and waits for an unanswered appeal
+  unless the order is from a court.
 - **A public record**, including whether the issuer went around the contract with its own key.
 
 ```mermaid
@@ -32,7 +34,7 @@ stateDiagram-v2
 ## Proven on testnet (25 December 2026)
 
 Contract:
-[`CAQDUIVX…6OYMI`](https://stellar.expert/explorer/testnet/contract/CAQDUIVXWMPUFW74A4N75XEJKX42Z7CS6EKKHFFG76M7OUPLENN6OYMI).
+[`CANDBDAM…UZL2D`](https://stellar.expert/explorer/testnet/contract/CANDBDAMKCD7PCQ7WPZ3WKKEJXDS7CBVIPXAB2SCHZNW6PWOBYXUZL2D).
 Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the contract.
 
 | What happened | Result |
@@ -44,6 +46,10 @@ Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the c
 | Two officers freeze, the holder appeals, the reviewer accepts | the holder could send again |
 | Court order: the reviewer disagrees | the freeze stayed |
 | One officer tries to release it, then two | refused, then released |
+| Taking tokens back before the notice period ends | refused |
+| Taking them while the appeal has no answer | refused |
+| The reviewer refuses the appeal, two officers take 10 tokens | taken |
+| Taking the whole balance while 50 are on sale | refused until a full revoke removed the offer |
 | The issuer unfreezes with its own key | the contract reported the bypass |
 
 ## One thing worth knowing about Stellar freezes
@@ -57,7 +63,7 @@ still be released afterwards. The kit is planned to do both. See [docs/LIMITATIO
 | Repository | What it is | State |
 |---|---|---|
 | [contracts](https://github.com/casefreeze/contracts) | the case rules (Rust) | works on testnet |
-| [kit](https://github.com/casefreeze/kit) | TypeScript library and command line for issuers and holders | data shapes only |
+| [kit](https://github.com/casefreeze/kit) | Go command line and watcher for issuers and holders | not usable yet |
 | [record](https://github.com/casefreeze/record) | public page showing every case and its state | data shapes only |
 
 ## Documents
@@ -74,5 +80,5 @@ Needs Rust, the Stellar CLI and WSL or Linux.
 ```bash
 bash scripts/test.sh          # unit tests
 bash scripts/testnet.sh       # the whole story on testnet with throwaway keys
-bash scripts/break-check.sh   # breaks seven rules and expects the tests to notice
+bash scripts/break-check.sh   # breaks ten rules and expects the tests to notice
 ```

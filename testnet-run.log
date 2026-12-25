@@ -1,13 +1,13 @@
-wasm: 11003 bytes
-issuer: GCKHT4W2JNFTMWZB4OIUZUZRBHMQYPLYHERTH4Z4MFDY4I5K3I5P75PN
-holder: GAXY7T53PFECBIZZUAWD5MLCZCEAPZBAOZIW5BACDFJZSU43HS55EUDG
+wasm: 13077 bytes
+issuer: GDQ44R2NZSOMDVOS33QPK7QHJCUIMOVMSOZ3U63QWUDKSCMHJ3NBATIB
+holder: GDPD3QQ2NBZPZBWISKQCS6U4JVU76S4SOKYHT4YEGUWTVEKAYPRDPCK5
 ok      issuer can revoke and claw back
 ok      holder trusts FAIR
 ok      other trusts FAIR
 ok      holder receives 1000 units
 ok      holder offers 100 FAIR for XLM
-asset contract: CC7PJXS2G46OK2ZB475WAEN7LYM5JLRANVE4YJ67AZWCJDCAYGAME7AJ
-rules contract: CAQDUIVXWMPUFW74A4N75XEJKX42Z7CS6EKKHFFG76M7OUPLENN6OYMI
+asset contract: CBO36FDUUST2NUDV6YYNAJAO52YHSIUGKAY6YQZQQ5MRVBSCSQLYU5DN
+rules contract: CANDBDAMKCD7PCQ7WPZ3WKKEJXDS7CBVIPXAB2SCHZNW6PWOBYXUZL2D
 ok      asset admin handed to the rules contract
 --- one officer, emergency
 ok      holder can send before any freeze
@@ -42,8 +42,23 @@ ok      issuer also fully revokes
 offers after the full revoke: []; FAIR still held: 986.0000000
 ok      two officers release after a full revoke
 ok      holder can send again
+--- taking tokens back
+ok      holder offers 50 FAIR for XLM
+ok      two officers freeze with an order: case 5
+refused taking before the notice period ends -> Error(Contract, #15)
+ok      holder appeals
+waiting 60 s for the notice period
+refused taking while the appeal has no answer -> Error(Contract, #16)
+ok      reviewer refuses the appeal
+ok      two officers take 10 units
+balance: 9750000000 stroops, open offers: ['50.0000000']
+refused taking everything while some is on sale -> Error(Contract, #17)
+ok      issuer fully revokes, removing the offer
+ok      two officers take the rest
+balance after: 0 stroops
+ok      two officers release
 --- cooldown over, then going around the rules
-ok      officer one can freeze alone again: case 5
+ok      officer one can freeze alone again: case 6
 refused the same officer confirming -> Error(Contract, #6)
 ok      officer two attaches an order
 bypassed before the issuer acts: false
