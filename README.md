@@ -34,7 +34,7 @@ stateDiagram-v2
 ## Proven on testnet (25 December 2026)
 
 Contract:
-[`CANDBDAM…UZL2D`](https://stellar.expert/explorer/testnet/contract/CANDBDAMKCD7PCQ7WPZ3WKKEJXDS7CBVIPXAB2SCHZNW6PWOBYXUZL2D).
+[`CBE2A5LF…6YEBL`](https://stellar.expert/explorer/testnet/contract/CBE2A5LFJVMHNNV7C2ID2SSASD46JJLN6Y4J3HJNZBYUH7GWR6Z6YEBL).
 Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the contract.
 
 | What happened | Result |
@@ -51,6 +51,7 @@ Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the c
 | The reviewer refuses the appeal, two officers take 10 tokens | taken |
 | Taking the whole balance while 50 are on sale | refused until a full revoke removed the offer |
 | The issuer unfreezes with its own key | the contract reported the bypass |
+| Reading the cases afterwards | six counted; closed ones say how they ended |
 
 ## One thing worth knowing about Stellar freezes
 
@@ -80,5 +81,5 @@ Needs Rust, the Stellar CLI and WSL or Linux.
 ```bash
 bash scripts/test.sh          # unit tests
 bash scripts/testnet.sh       # the whole story on testnet with throwaway keys
-bash scripts/break-check.sh   # breaks twelve rules and expects the tests to notice
+bash scripts/break-check.sh   # breaks thirteen rules and expects the tests to notice
 ```

@@ -1,13 +1,13 @@
-wasm: 13077 bytes
-issuer: GDQ44R2NZSOMDVOS33QPK7QHJCUIMOVMSOZ3U63QWUDKSCMHJ3NBATIB
-holder: GDPD3QQ2NBZPZBWISKQCS6U4JVU76S4SOKYHT4YEGUWTVEKAYPRDPCK5
+wasm: 14354 bytes
+issuer: GBBOHCCPYOVIJG2LY4QF4DBPJVICAHQ7ANC5V6OT7UTKWKZ4I5NSAAHJ
+holder: GAVIAGWX6SRYW5Z5ATMDMSY2KE3ARDKA5Y3Z6KUQ5XJOGGUBJIGIL2RJ
 ok      issuer can revoke and claw back
 ok      holder trusts FAIR
 ok      other trusts FAIR
 ok      holder receives 1000 units
 ok      holder offers 100 FAIR for XLM
-asset contract: CBO36FDUUST2NUDV6YYNAJAO52YHSIUGKAY6YQZQQ5MRVBSCSQLYU5DN
-rules contract: CANDBDAMKCD7PCQ7WPZ3WKKEJXDS7CBVIPXAB2SCHZNW6PWOBYXUZL2D
+asset contract: CCIDJGNLQ2XT4SOB2RMEPYQD4NY3FEFPPYD5EN76ILXST7IH7FLJWV22
+rules contract: CBE2A5LFJVMHNNV7C2ID2SSASD46JJLN6Y4J3HJNZBYUH7GWR6Z6YEBL
 ok      asset admin handed to the rules contract
 --- one officer, emergency
 ok      holder can send before any freeze
@@ -20,6 +20,7 @@ refused lifting before the window ends -> Error(Contract, #8)
 waiting 90 s for the unconfirmed freeze to expire
 refused confirming after the window -> Error(Contract, #7)
 ok      anyone lifts the expired freeze
+ok      case 1 is recorded as expired
 ok      holder can send again
 refused one officer freezing the same holder again -> Error(Contract, #13)
 --- two officers, appeal accepted
@@ -27,6 +28,8 @@ ok      two officers freeze with an order: case 2
 ok      holder appeals
 ok      reviewer accepts the appeal
 ok      holder can send after the appeal
+ok      case 2 is recorded as closed by an accepted appeal
+ok      anyone renews the storage of case 2
 --- court order, reviewer disagrees
 ok      two officers freeze with a court order: case 3
 ok      holder appeals
@@ -34,6 +37,7 @@ ok      reviewer records disagreement
 refused holder sending while the court order stands -> SrcNotAuthorized
 refused one officer releasing it -> Error(Contract, #6)
 ok      two officers release it
+ok      case 3 is recorded as released by two officers
 ok      holder can send again
 --- full revoke by the issuer
 ok      two officers freeze with an order: case 4
@@ -64,4 +68,5 @@ ok      officer two attaches an order
 bypassed before the issuer acts: false
 ok      issuer unfreezes with its own key, going around the rules
 bypassed after: true
+cases recorded: 6
 DONE
