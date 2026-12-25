@@ -1,0 +1,35 @@
+# Roadmap: contracts
+
+`[x]` done and checked, `[~]` partly, `[ ]` not started. **Update this file with every change.**
+The kit and record repositories have their own.
+
+## Phase 0: Proof and setup
+
+- [x] 0.1 Case rules with unit tests
+- [x] 0.2 Whole story run on testnet
+- [x] 0.3 Product, architecture and issue documents
+- [~] 0.4 Name picked (CaseFreeze); publishing the repositories
+- [x] 0.5 Licence, security policy, contributing guide, issue and PR templates
+- [~] 0.6 CI: format, lint, tests, roadmap check (written, first run not seen yet)
+- [x] 0.7 Contract split into modules, folders for all three repositories
+
+## Phase 1: Close the holes in the rules
+
+- [x] 1.1 One officer cannot repeat a freeze to get around the time limit
+- [~] 1.2 Two-officer release run on testnet; a refused appeal not yet
+- [ ] 1.3 Test removing and re-adding the trustline during a case, then handle it
+- [ ] 1.4 Test clawback while offers are open
+- [ ] 1.5 Clawback under an ordered case
+- [ ] 1.6 Hand back the admin role; change officers
+- [ ] 1.7 Keep case storage alive
+- [ ] 1.8 Case dates, how it ended, and a way to list cases
+- [x] 1.9 The reviewer cannot release a court order
+- [ ] 1.10 Test contract accounts and liquidity pool holders
+
+## Phase 4: Show and check
+
+- [ ] 4.1 One-command demo and a short video
+- [ ] 4.2 Independent security review of the contract
+- [ ] 4.3 Write up what a freeze on Stellar does and does not do
+
+(Phases 2 and 3 are the kit and the record.)
