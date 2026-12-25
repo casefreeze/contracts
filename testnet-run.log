@@ -1,0 +1,52 @@
+wasm: 11003 bytes
+issuer: GCKHT4W2JNFTMWZB4OIUZUZRBHMQYPLYHERTH4Z4MFDY4I5K3I5P75PN
+holder: GAXY7T53PFECBIZZUAWD5MLCZCEAPZBAOZIW5BACDFJZSU43HS55EUDG
+ok      issuer can revoke and claw back
+ok      holder trusts FAIR
+ok      other trusts FAIR
+ok      holder receives 1000 units
+ok      holder offers 100 FAIR for XLM
+asset contract: CC7PJXS2G46OK2ZB475WAEN7LYM5JLRANVE4YJ67AZWCJDCAYGAME7AJ
+rules contract: CAQDUIVXWMPUFW74A4N75XEJKX42Z7CS6EKKHFFG76M7OUPLENN6OYMI
+ok      asset admin handed to the rules contract
+--- one officer, emergency
+ok      holder can send before any freeze
+refused a stranger freezing -> Error(Contract, #2)
+ok      officer one froze the holder: case 1
+refused frozen holder sending -> SrcNotAuthorized
+FINDING buying from the frozen holder's old offer was accepted
+frozen holder's FAIR before 999.0000000, after 989.0000000; offer left: ['90.0000000']
+refused lifting before the window ends -> Error(Contract, #8)
+waiting 90 s for the unconfirmed freeze to expire
+refused confirming after the window -> Error(Contract, #7)
+ok      anyone lifts the expired freeze
+ok      holder can send again
+refused one officer freezing the same holder again -> Error(Contract, #13)
+--- two officers, appeal accepted
+ok      two officers freeze with an order: case 2
+ok      holder appeals
+ok      reviewer accepts the appeal
+ok      holder can send after the appeal
+--- court order, reviewer disagrees
+ok      two officers freeze with a court order: case 3
+ok      holder appeals
+ok      reviewer records disagreement
+refused holder sending while the court order stands -> SrcNotAuthorized
+refused one officer releasing it -> Error(Contract, #6)
+ok      two officers release it
+ok      holder can send again
+--- full revoke by the issuer
+ok      two officers freeze with an order: case 4
+offers while frozen by the rules: ['90.0000000']
+ok      issuer also fully revokes
+offers after the full revoke: []; FAIR still held: 986.0000000
+ok      two officers release after a full revoke
+ok      holder can send again
+--- cooldown over, then going around the rules
+ok      officer one can freeze alone again: case 5
+refused the same officer confirming -> Error(Contract, #6)
+ok      officer two attaches an order
+bypassed before the issuer acts: false
+ok      issuer unfreezes with its own key, going around the rules
+bypassed after: true
+DONE
