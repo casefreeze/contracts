@@ -5,7 +5,8 @@ One organisation, `casefreeze`, with three repositories.
 ```text
 contracts/                    this repository
   contracts/freeze/src/       lib.rs (the calls), cases.rs (storage and who may act), types.rs
-  contracts/freeze/src/test/  mod.rs (setup), rules.rs, limits.rs, records.rs, signatures.rs, take.rs
+  contracts/freeze/src/test/  mod.rs (setup), handback.rs, limits.rs, records.rs, refreeze.rs,
+                              rules.rs, signatures.rs, take.rs
   scripts/                    test.sh, testnet.sh, break-check.sh, check_roadmap.py
   .github/                    CI, issue and pull request templates
   docs/

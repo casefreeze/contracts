@@ -14,7 +14,7 @@ empty modules they need.
 | Unit test: confirm twice is refused | one test | it fails if the check is removed |
 | Unit test: actions on a closed case are refused | one test for appeal and confirm | both return `CaseClosed` |
 | Unit test: unknown case number | one test | returns `NoSuchCase` |
-| Testnet check: holder removes the trustline during a case | script it, write what happens | a dated note in `docs/` |
+| Testnet check: a re-created trustline when the issuer requires authorization | script it, write what happens | a dated note in `docs/` |
 | Testnet check: a holder with tokens in a liquidity pool | freeze and claw back, write what happens | a dated note in `docs/` |
 
 ## Phase 2: kit (6)

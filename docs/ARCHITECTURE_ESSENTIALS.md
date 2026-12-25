@@ -8,6 +8,8 @@
 - Tokens are taken back only by two officers, on an ordered case, after the notice period, and not while an appeal
   waits (court orders excepted).
 - The holder stays frozen while any of their cases is open.
+- A case must always be closable, even if the holder deleted the trustline.
+- The admin role goes back only with two officers and the reviewer, and no case open.
 - The reviewer is not an officer.
 - Never release someone the contract did not freeze.
 - A complete freeze is two transactions: contract freeze, then full revoke by the issuer key.

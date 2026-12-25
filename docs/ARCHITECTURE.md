@@ -56,7 +56,9 @@ itself, so the record needs no event history, which public RPC servers keep only
 | `clawback` | two officers, see below | built |
 | `keep_alive` | anyone | built |
 | `case`, `case_count` | nobody, read only | built |
-| `rotate_officers`, `hand_back_admin` | two officers and the reviewer | planned |
+| `refreeze` | one officer, open case only | built |
+| `hand_back` | two officers and the reviewer, no case open | built |
+| `rotate_officers` | two officers and the reviewer | planned |
 
 ## What one person cannot do
 
@@ -99,8 +101,8 @@ that leave cannot be called back, while a removed offer can be placed again.
 | Issuer uses its own key | show it; offer a setup where the issuer account needs two officers (untested) |
 | Only step 1 of a freeze is sent | the record page shows it as incomplete |
 | Case storage expires and is archived | kept 90 days from a change; anyone can renew with `keep_alive` |
-| Holder with zero balance removes and re-adds the token | test it; refuse or report |
-| Release fails because the trustline is gone, so the case can never close | test it; allow closing |
+| Holder with zero balance removes and re-adds the token | happens on testnet; reported as a bypass, `refreeze` |
+| Release fails because the trustline is gone | happened on testnet; the case now closes |
 | An expired freeze stays in place until somebody calls `release_expired` | anyone can; the kit and record offer it |
 | Two officers enter a fingerprint for an order that does not exist | the contract cannot tell; the record shows who |
 | Two officers release a court-ordered freeze early | the contract cannot check the court; the record shows who |
