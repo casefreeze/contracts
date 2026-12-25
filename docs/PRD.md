@@ -33,7 +33,7 @@ CaseFreeze: rules, tools and a public record for freezing and taking back regula
 | FR-3 | An unconfirmed freeze can be lifted after a limit, and one officer cannot repeat it to get around the limit | done in proof |
 | FR-4 | The holder can appeal; a reviewer who is not an officer answers | done in proof |
 | FR-5 | A freeze also stops tokens already offered for sale | tested by hand, not in a tool |
-| FR-6 | Anyone can list cases and their state without trusting our servers | not started |
+| FR-6 | Anyone can list cases and their state without trusting our servers | contract done, record page not started |
 | FR-7 | Going around the contract is visible | done in proof |
 | FR-8 | Clawback only under a case that has an order, after a notice period | done in proof |
 | FR-9 | The issuer can take the freeze power back, with more than one signature | not started |

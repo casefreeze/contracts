@@ -32,13 +32,14 @@ One contract per asset.
 ```text
 Config  token, officers[], reviewer, emergency_window, cooldown, notice
 Next    number of the next case
-Case(n) holder, opened_by, reason, order?, court, ordered_at, taken, expires_at, appeal?, decision?, closed
+Case(n) holder, opened_by, reason, order?, court, ordered_at, taken, expires_at, appeal?, decision?, ending, opened_at,
+        appealed_at, closed_at
 Open(holder)          how many of their cases are open
 BlockedUntil(holder)  until when one officer alone cannot freeze them again
 ```
 
-Planned additions: `opened_at`, `closed_at` and how it ended on each case, so the record needs no event history,
-which public RPC servers keep only briefly.
+Cases are numbered from 1, so a reader asks `case_count` and then reads each one. The dates are on the case
+itself, so the record needs no event history, which public RPC servers keep only briefly.
 
 ## Calls
 
@@ -53,6 +54,8 @@ which public RPC servers keep only briefly.
 | `appeal` | the holder | built |
 | `decide` | the reviewer | built |
 | `clawback` | two officers, see below | built |
+| `keep_alive` | anyone | built |
+| `case`, `case_count` | nobody, read only | built |
 | `rotate_officers`, `hand_back_admin` | two officers and the reviewer | planned |
 
 ## What one person cannot do
@@ -95,7 +98,7 @@ that leave cannot be called back, while a removed offer can be placed again.
 |---|---|
 | Issuer uses its own key | show it; offer a setup where the issuer account needs two officers (untested) |
 | Only step 1 of a freeze is sent | the record page shows it as incomplete |
-| Case storage expires and is archived | extend on every write, plus a public `keep_alive` |
+| Case storage expires and is archived | kept 90 days from a change; anyone can renew with `keep_alive` |
 | Holder with zero balance removes and re-adds the token | test it; refuse or report |
 | Release fails because the trustline is gone, so the case can never close | test it; allow closing |
 | An expired freeze stays in place until somebody calls `release_expired` | anyone can; the kit and record offer it |
