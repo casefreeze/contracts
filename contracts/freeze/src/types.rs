@@ -30,6 +30,8 @@ pub enum Error {
     /// not enabled for this holder.
     TokenRefused = 17,
     BadAmount = 18,
+    /// The admin role cannot be handed back while anyone is under a case.
+    CasesOpen = 19,
 }
 
 #[contracttype]
@@ -89,6 +91,8 @@ pub struct Case {
 pub enum Key {
     Config,
     Next,
+    /// How many cases are open in all.
+    OpenAll,
     Case(u64),
     /// How many open cases a holder has.
     Open(Address),
@@ -134,6 +138,19 @@ pub struct Taken {
     pub holder: Address,
     pub case_id: u64,
     pub amount: i128,
+}
+
+#[contractevent]
+pub struct HandedBack {
+    #[topic]
+    pub new_admin: Address,
+}
+
+#[contractevent]
+pub struct Refrozen {
+    #[topic]
+    pub holder: Address,
+    pub case_id: u64,
 }
 
 #[contractevent]

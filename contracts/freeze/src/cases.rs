@@ -73,6 +73,14 @@ fn set_open_count(e: &Env, holder: &Address, count: u32) {
     renew(e, &key);
 }
 
+pub fn all_open(e: &Env) -> u64 {
+    e.storage().instance().get(&Key::OpenAll).unwrap_or(0)
+}
+
+fn set_all_open(e: &Env, count: u64) {
+    e.storage().instance().set(&Key::OpenAll, &count);
+}
+
 /// How many cases have ever been opened. They are numbered from 1.
 pub fn total(e: &Env) -> u64 {
     e.storage().instance().get(&Key::Next).unwrap_or(1) - 1
@@ -98,6 +106,7 @@ pub fn open(e: &Env, token: &Address, case: Case) -> u64 {
     e.storage().instance().set(&Key::Next, &(case_id + 1));
     save(e, case_id, &case);
     set_open_count(e, &case.holder, open + 1);
+    set_all_open(e, all_open(e) + 1);
     Frozen {
         holder: case.holder,
         case_id,
@@ -115,8 +124,14 @@ pub fn close(e: &Env, case_id: u64, mut case: Case, ending: Ending) {
     save(e, case_id, &case);
     let left = open_count(e, &case.holder) - 1;
     set_open_count(e, &case.holder, left);
+    set_all_open(e, all_open(e) - 1);
     if left == 0 {
-        StellarAssetClient::new(e, &config(e).token).set_authorized(&case.holder, &true);
+        let token = StellarAssetClient::new(e, &config(e).token);
+        // A holder can delete an empty trustline while frozen. Then there is nothing to unfreeze,
+        // and failing here would leave the case open for good.
+        if token.try_authorized(&case.holder).is_ok() {
+            token.set_authorized(&case.holder, &true);
+        }
     }
     CaseClosed {
         holder: case.holder,

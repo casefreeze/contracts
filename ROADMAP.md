@@ -17,10 +17,10 @@ The kit and record repositories have their own.
 
 - [x] 1.1 One officer cannot repeat a freeze to get around the time limit
 - [x] 1.2 Two-officer release and a refused appeal run on testnet
-- [ ] 1.3 Test removing and re-adding the trustline during a case, then handle it
+- [x] 1.3 Removing and re-adding the trustline: a case can still close; `refreeze` applies it again
 - [x] 1.4 Clawback while offers are open: tokens on sale cannot be taken until a full revoke (testnet)
 - [x] 1.5 Clawback under an ordered case, after a notice period
-- [ ] 1.6 Hand back the admin role; change officers
+- [~] 1.6 Admin role can be handed back; changing officers not yet
 - [x] 1.7 Keep case storage alive (90 days from a change; anyone can renew)
 - [x] 1.8 Case dates, how it ended, and a count so every case can be read
 - [x] 1.9 The reviewer cannot release a court order

@@ -1,7 +1,9 @@
 //! Shared setup for the tests.
 
+mod handback;
 mod limits;
 mod records;
+mod refreeze;
 mod rules;
 mod signatures;
 mod take;

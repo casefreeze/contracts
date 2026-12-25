@@ -11,6 +11,8 @@
 //! * The holder can appeal once per case. A reviewer who rejects the freeze releases it, except on
 //!   a court order, which only two officers can release.
 //! * The holder stays frozen while any of their cases is open.
+//! * A holder who re-creates an empty trustline is allowed again. An officer can `refreeze`.
+//! * The admin role goes back only when two officers and the reviewer sign and no case is open.
 //! * Each change keeps a case stored for 90 days. Anyone can renew it with `keep_alive`.
 //! * Two officers can take tokens back only on a case with an order, only after the notice period,
 //!   and not while an appeal is unanswered unless the order is from a court.
@@ -26,7 +28,7 @@ pub use types::{Case, Config, Ending, Error};
 use soroban_sdk::{
     contract, contractimpl, panic_with_error, token::StellarAssetClient, Address, BytesN, Env, Vec,
 };
-use types::{Appealed, Confirmed, Decided, Key, Taken};
+use types::{Appealed, Confirmed, Decided, HandedBack, Key, Refrozen, Taken};
 
 #[contract]
 pub struct CaseFreeze;
@@ -226,6 +228,34 @@ impl CaseFreeze {
         .publish(e);
     }
 
+    /// One officer applies an open case's freeze again, for example after the holder deleted the
+    /// trustline and added it back.
+    pub fn refreeze(e: &Env, officer: Address, case_id: u64) {
+        let config = cases::officer(e, &officer);
+        let case = cases::get_open(e, case_id);
+        let lapsed = case.order.is_none() && e.ledger().timestamp() >= case.expires_at;
+        if lapsed {
+            panic_with_error!(e, Error::Expired);
+        }
+        StellarAssetClient::new(e, &config.token).set_authorized(&case.holder, &false);
+        Refrozen {
+            holder: case.holder,
+            case_id,
+        }
+        .publish(e);
+    }
+
+    /// Gives the token's admin role to `new_admin`, which ends this contract's power over it.
+    pub fn hand_back(e: &Env, officer: Address, second: Address, new_admin: Address) {
+        let config = cases::two_officers(e, &officer, &second);
+        config.reviewer.require_auth();
+        if cases::all_open(e) > 0 {
+            panic_with_error!(e, Error::CasesOpen);
+        }
+        StellarAssetClient::new(e, &config.token).set_admin(&new_admin);
+        HandedBack { new_admin }.publish(e);
+    }
+
     pub fn appeal(e: &Env, case_id: u64, appeal: BytesN<32>) {
         let mut case = cases::get_open(e, case_id);
         case.holder.require_auth();
@@ -284,8 +314,9 @@ impl CaseFreeze {
     /// went around this contract, for example with the issuer's own key.
     pub fn bypassed(e: &Env, holder: Address) -> bool {
         let config = cases::config(e);
-        cases::open_count(e, &holder) > 0
-            && StellarAssetClient::new(e, &config.token).authorized(&holder)
+        let token = StellarAssetClient::new(e, &config.token);
+        // An error here means there is no trustline, so the holder cannot use the token.
+        cases::open_count(e, &holder) > 0 && matches!(token.try_authorized(&holder), Ok(Ok(true)))
     }
 }
 

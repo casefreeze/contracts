@@ -141,6 +141,21 @@ tx "two officers take the rest" take "$REST"
 say "balance after: $(balance) stroops"
 tx "two officers release" two_release "$ID"
 
+say "--- a frozen holder deletes the trustline"
+trust() { stellar tx new change-trust --source "$RUN-holder" --line "$ASSET" "$@"; }
+# bypassed_is <true|false> <label>
+bypassed_is() { out=$(read_ bypassed --holder "$HOLDER"); [ "$out" = "$1" ] || die "$2: bypassed is '$out'"; say "ok      $2 (bypassed: $out)"; }
+open "two officers freeze with an order" ordered "reason 7" false
+tx "holder deletes the empty trustline" trust --limit 0
+bypassed_is false "no trustline, nothing to use"
+tx "holder adds it again" trust
+bypassed_is true "the new trustline is not frozen"
+tx "one officer applies the case again" call one refreeze --officer "$ONE" --case_id "$ID"
+bypassed_is false "frozen again"
+tx "holder deletes the trustline again" trust --limit 0
+tx "two officers can still release the case" two_release "$ID"
+tx "holder adds the trustline back" trust
+
 say "--- cooldown over, then going around the rules"
 left=$((FIRST_AT + WINDOW + COOLDOWN + 15 - $(date +%s)))
 if [ "$left" -gt 0 ]; then say "waiting $left s for the cooldown"; sleep "$left"; fi
@@ -151,4 +166,13 @@ say "bypassed before the issuer acts: $(read_ bypassed --holder "$HOLDER")"
 tx "issuer unfreezes with its own key, going around the rules" flags --set-authorize --clear-authorize-to-maintain-liabilities
 say "bypassed after: $(read_ bypassed --holder "$HOLDER")"
 say "cases recorded: $(read_ case_count)"
+
+say "--- handing the admin role back"
+hand() { call reviewer hand_back --officer "$RUN-one" --second "$RUN-two" --new_admin "$ISSUER"; }
+refused 'Error(Contract, #19)' "handing back while a case is open" hand
+tx "two officers release the last case" two_release "$ID"
+tx "two officers and the reviewer hand the role back" hand
+ADMIN=$(stellar contract invoke --id "$SAC" --source "$RUN-other" --send=no -- admin 2>/dev/null | tr -d '"')
+[ "$ADMIN" = "$ISSUER" ] || die "admin is $ADMIN, not the issuer"
+say "ok      the issuer is the admin again"
 say "DONE"
