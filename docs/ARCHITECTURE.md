@@ -1,0 +1,97 @@
+# Architecture
+
+## Pieces
+
+```mermaid
+flowchart LR
+    I[Issuer officers] --> K[kit]
+    H[Holder] --> K
+    K --> C[contracts: case rules]
+    C -->|admin of| A[Stellar asset contract]
+    K -->|full revoke, issuer key| T[holder's trustline]
+    R[record page] -->|reads| C
+    R -->|reads| T
+```
+
+No server and no database. The record page reads the chain through Stellar RPC.
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Contract | Rust, soroban-sdk 28.0.0 |
+| Kit | TypeScript, `@stellar/stellar-sdk` |
+| Record page | static site using the kit |
+
+Nothing depends on Horizon, which Stellar's docs say is on its way out. The design does not replace anything.
+
+## Data model
+
+One contract per asset.
+
+```text
+Config  token, officers[], reviewer, emergency_window, cooldown
+Next    number of the next case
+Case(n) holder, opened_by, reason, order?, court, expires_at, appeal?, decision?, closed
+Open(holder)          how many of their cases are open
+BlockedUntil(holder)  until when one officer alone cannot freeze them again
+```
+
+Planned additions: `opened_at`, `closed_at` and how it ended on each case, so the record needs no event history,
+which public RPC servers keep only briefly.
+
+## Calls
+
+| Call | Who signs | State |
+|---|---|---|
+| `freeze` | one officer | built |
+| `freeze_with_order` | two officers | built |
+| `confirm` | a different officer | built |
+| `release_expired` | nobody | built |
+| `withdraw` | one officer, only before an order | built |
+| `release` | two officers | built |
+| `appeal` | the holder | built |
+| `decide` | the reviewer | built |
+| `clawback` | two officers, ordered case only | planned |
+| `rotate_officers`, `hand_back_admin` | two officers and the reviewer | planned |
+
+## What one person cannot do
+
+- Keep a freeze: without a second officer's order it expires.
+- Repeat it: after `freeze`, one officer cannot freeze that holder again until the window plus the cooldown has
+  passed. Two officers with an order always can.
+- Lift an ordered freeze: that takes two officers, or the reviewer on an appeal.
+- Overturn a court order: the reviewer's disagreement is recorded, the freeze stays.
+
+## A complete freeze
+
+1. `freeze` on the contract. The holder can no longer send.
+2. The issuer's key sends a **full revoke** (clear both authorization flags) on the holder's trustline. This removes
+   open sell offers. A contract transaction cannot carry this second operation, so the kit sends two transactions.
+3. The record page reads the trustline flags and shows "complete" or "offers may still be open".
+
+Between steps 1 and 2 there are a few seconds where an open offer can still be taken.
+
+A full revoke is harsher than a freeze: it also pulls the holder out of liquidity pools (documented Stellar
+behaviour, not tested by us), and releasing the case does not put offers back. We still do it at once, because tokens
+that leave cannot be called back, while a removed offer can be placed again.
+
+## What can break
+
+| Risk | Plan |
+|---|---|
+| Issuer uses its own key | show it; offer a setup where the issuer account needs two officers (untested) |
+| Only step 1 of a freeze is sent | the record page shows it as incomplete |
+| Case storage expires and is archived | extend on every write, plus a public `keep_alive` |
+| Holder with zero balance removes and re-adds the token | test it; refuse or report |
+| Release fails because the trustline is gone, so the case can never close | test it; allow closing |
+| An expired freeze stays in place until somebody calls `release_expired` | anyone can; the kit and record offer it |
+| Two officers enter a fingerprint for an order that does not exist | the contract cannot tell; the record shows who |
+| Two officers release a court-ordered freeze early | the contract cannot check the court; the record shows who |
+| Reviewer never answers | record shows the appeal as overdue; no automatic release |
+| Lost officer keys | rotation, needing fewer than all officers |
+
+## Security notes
+
+Testnet only. Not audited. Officers and the reviewer are trusted people: the contract limits and records them, it
+cannot make them honest.
