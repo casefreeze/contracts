@@ -1,0 +1,14 @@
+name: Bug
+description: Something does not behave as described
+body:
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to see it again
+      description: A failing test or a testnet transaction is ideal. Never paste a secret key.
+    validations:
+      required: true

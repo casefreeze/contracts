@@ -1,0 +1,6 @@
+node_modules/
+dist/
+target/
+test_snapshots/
+.env*
+__pycache__/
