@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Breaks thirteen rules in a throwaway copy. The tests must notice every one.
+# Breaks one rule at a time in a throwaway copy. The tests must notice every one.
 export PATH=$HOME/.cargo/bin:$HOME/.local/bin:$PATH
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$HOME/casefreeze-target}
 SRC=$(cd "$(dirname "$0")/../contracts/freeze" && pwd)
 D=$(mktemp -d); cp -r "$SRC"/{Cargo.toml,Cargo.lock,src} "$D"/; cd "$D" || exit 1
+cp -r src src.good
+missed=0
 
-break_rule() { # file, rule, replacement
-  python3 - "src/$1" "$2" "$3" <<'PY' || exit 1
+check() { # what the rule protects, file, rule, replacement
+  rm -rf src; cp -r src.good src
+  python3 - "src/$2" "$3" "$4" <<'PY' || exit 1
 import sys
 path, rule, new = sys.argv[1:]
 text = open(path).read()
@@ -14,19 +17,30 @@ if rule not in text:
     sys.exit("rule not found: " + rule)
 open(path, "w").write(text.replace(rule, new, 1))
 PY
+  if cargo test -j3 --locked >out.log 2>&1; then
+    echo "NOT NOTICED    $1"; missed=1
+  elif grep -q "test result: FAILED" out.log; then
+    echo "noticed        $1"
+  else
+    echo "DID NOT BUILD  $1"; missed=1
+  fi
 }
-break_rule lib.rs 'if officer == case.opened_by {' 'if false {'
-break_rule cases.rs 'if left == 0 {' 'if true {'
-break_rule lib.rs '&& StellarAssetClient::new(e, &config.token).authorized(&holder)' '&& false'
-break_rule cases.rs 'who.require_auth();' ''
-break_rule lib.rs 'panic_with_error!(e, Error::TooSoon);' ''
-break_rule lib.rs 'if !upheld && !case.court {' 'if !upheld {'
-break_rule lib.rs $'let case = cases::get_open(e, case_id);\n        if case.order.is_some() {' $'let case = cases::get_open(e, case_id);\n        if false {'
-break_rule lib.rs 'panic_with_error!(e, Error::NoOrder);' ''
-break_rule lib.rs 'panic_with_error!(e, Error::NoticeRunning);' ''
-break_rule lib.rs 'panic_with_error!(e, Error::AppealPending);' ''
-break_rule lib.rs 'case.holder.require_auth();' ''
-break_rule lib.rs 'cases::config(e).reviewer.require_auth();' ''
-break_rule cases.rs $'set(&Key::Case(case_id), case);\n    renew(e, &Key::Case(case_id));' 'set(&Key::Case(case_id), case);'
 
-cargo test -j3 2>&1 | grep -E "^error|FAILED|test result"
+check "a different officer must confirm" lib.rs 'if officer == case.opened_by {' 'if false {'
+check "another open case keeps the freeze" cases.rs 'if left == 0 {' 'if true {'
+check "going around the contract shows" lib.rs 'matches!(token.try_authorized(&holder), Ok(Ok(true)))' 'false'
+check "officers must sign" cases.rs 'who.require_auth();' ''
+check "one officer cannot repeat a freeze" lib.rs 'panic_with_error!(e, Error::TooSoon);' ''
+check "the reviewer cannot release a court order" lib.rs 'if !upheld && !case.court {' 'if !upheld {'
+check "one officer cannot withdraw an ordered freeze" lib.rs $'let case = cases::get_open(e, case_id);\n        if case.order.is_some() {' $'let case = cases::get_open(e, case_id);\n        if false {'
+check "nothing is taken without an order" lib.rs 'panic_with_error!(e, Error::NoOrder);' ''
+check "nothing is taken during the notice" lib.rs 'panic_with_error!(e, Error::NoticeRunning);' ''
+check "nothing is taken while an appeal waits" lib.rs 'panic_with_error!(e, Error::AppealPending);' ''
+check "only the holder can appeal" lib.rs 'case.holder.require_auth();' ''
+check "only the reviewer can decide" lib.rs 'cases::config(e).reviewer.require_auth();' ''
+check "a change keeps the case stored" cases.rs $'set(&Key::Case(case_id), case);\n    renew(e, &Key::Case(case_id));' 'set(&Key::Case(case_id), case);'
+check "the reviewer must sign a hand-back" lib.rs 'config.reviewer.require_auth();' ''
+check "no hand-back while a case is open" lib.rs 'panic_with_error!(e, Error::CasesOpen);' ''
+check "a lapsed case is not applied again" lib.rs 'if lapsed {' 'if false {'
+
+exit $missed
