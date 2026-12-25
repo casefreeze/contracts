@@ -1,0 +1,101 @@
+use soroban_sdk::{contracterror, contractevent, contracttype, Address, BytesN, Vec};
+
+#[contracterror]
+#[derive(Copy, Clone, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum Error {
+    BadSetup = 1,
+    NotAnOfficer = 2,
+    /// The holder was already unauthorized without a case, so releasing them would grant
+    /// something this contract never took away.
+    AlreadyFrozenOutside = 3,
+    NoSuchCase = 4,
+    CaseClosed = 5,
+    SecondOfficerNeeded = 6,
+    Expired = 7,
+    NotExpired = 8,
+    AlreadyConfirmed = 9,
+    AlreadyAppealed = 10,
+    NoAppeal = 11,
+    AlreadyDecided = 12,
+    /// One officer froze this holder too recently to do it again alone.
+    TooSoon = 13,
+}
+
+#[contracttype]
+#[derive(Clone)]
+pub struct Config {
+    pub token: Address,
+    pub officers: Vec<Address>,
+    pub reviewer: Address,
+    pub emergency_window: u64,
+    pub cooldown: u64,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Case {
+    pub holder: Address,
+    pub opened_by: Address,
+    pub reason: BytesN<32>,
+    pub order: Option<BytesN<32>>,
+    /// The order comes from a court or agency.
+    pub court: bool,
+    /// Zero once the case has an order.
+    pub expires_at: u64,
+    pub appeal: Option<BytesN<32>>,
+    pub decision: Option<BytesN<32>>,
+    pub closed: bool,
+}
+
+#[contracttype]
+pub enum Key {
+    Config,
+    Next,
+    Case(u64),
+    /// How many open cases a holder has.
+    Open(Address),
+    /// Until when one officer alone cannot freeze this holder again.
+    BlockedUntil(Address),
+}
+
+#[contractevent]
+pub struct Frozen {
+    #[topic]
+    pub holder: Address,
+    pub case_id: u64,
+    pub reason: BytesN<32>,
+    pub expires_at: u64,
+}
+
+#[contractevent]
+pub struct Confirmed {
+    #[topic]
+    pub case_id: u64,
+    pub order: BytesN<32>,
+    pub court: bool,
+}
+
+#[contractevent]
+pub struct Appealed {
+    #[topic]
+    pub case_id: u64,
+    pub appeal: BytesN<32>,
+}
+
+#[contractevent]
+pub struct Decided {
+    #[topic]
+    pub case_id: u64,
+    pub upheld: bool,
+    pub decision: BytesN<32>,
+}
+
+#[contractevent]
+pub struct CaseClosed {
+    #[topic]
+    pub holder: Address,
+    pub case_id: u64,
+    /// False when another case still keeps the holder frozen.
+    pub unfrozen: bool,
+}
