@@ -20,8 +20,8 @@ No server and no database. The record page reads the chain through Stellar RPC.
 | Part | Choice |
 |---|---|
 | Contract | Rust, soroban-sdk 28.0.0 |
-| Kit | TypeScript, `@stellar/stellar-sdk` |
-| Record page | static site using the kit |
+| Kit | Go, `github.com/stellar/go-stellar-sdk` |
+| Record page | static site in TypeScript that reads the chain itself |
 
 Nothing depends on Horizon, which Stellar's docs say is on its way out. The design does not replace anything.
 
@@ -30,9 +30,9 @@ Nothing depends on Horizon, which Stellar's docs say is on its way out. The desi
 One contract per asset.
 
 ```text
-Config  token, officers[], reviewer, emergency_window, cooldown
+Config  token, officers[], reviewer, emergency_window, cooldown, notice
 Next    number of the next case
-Case(n) holder, opened_by, reason, order?, court, expires_at, appeal?, decision?, closed
+Case(n) holder, opened_by, reason, order?, court, ordered_at, taken, expires_at, appeal?, decision?, closed
 Open(holder)          how many of their cases are open
 BlockedUntil(holder)  until when one officer alone cannot freeze them again
 ```
@@ -52,7 +52,7 @@ which public RPC servers keep only briefly.
 | `release` | two officers | built |
 | `appeal` | the holder | built |
 | `decide` | the reviewer | built |
-| `clawback` | two officers, ordered case only | planned |
+| `clawback` | two officers, see below | built |
 | `rotate_officers`, `hand_back_admin` | two officers and the reviewer | planned |
 
 ## What one person cannot do
@@ -62,6 +62,19 @@ which public RPC servers keep only briefly.
   passed. Two officers with an order always can.
 - Lift an ordered freeze: that takes two officers, or the reviewer on an appeal.
 - Overturn a court order: the reviewer's disagreement is recorded, the freeze stays.
+
+## Taking tokens back
+
+Clawback cannot be undone, so it has more conditions than a freeze:
+
+1. The case has an order.
+2. The notice period has passed since the order was attached. The holder is frozen during it, so the tokens cannot
+   leave while everyone waits.
+3. No appeal is waiting for an answer. A court order is not held up by this, because the reviewer cannot overrule it.
+
+The case stays open afterwards and records the total taken. The contract cannot take tokens that are offered for
+sale; a full revoke by the issuer removes the offer first. It also cannot take anything from a trustline made before
+the issuer switched clawback on.
 
 ## A complete freeze
 

@@ -5,6 +5,8 @@
 - Unconfirmed freezes expire. Ordered ones never expire on their own.
 - One officer cannot repeat a freeze on the same holder until the window plus cooldown has passed.
 - The reviewer cannot release a court order.
+- Tokens are taken back only by two officers, on an ordered case, after the notice period, and not while an appeal
+  waits (court orders excepted).
 - The holder stays frozen while any of their cases is open.
 - The reviewer is not an officer.
 - Never release someone the contract did not freeze.

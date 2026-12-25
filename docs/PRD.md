@@ -35,7 +35,7 @@ CaseFreeze: rules, tools and a public record for freezing and taking back regula
 | FR-5 | A freeze also stops tokens already offered for sale | tested by hand, not in a tool |
 | FR-6 | Anyone can list cases and their state without trusting our servers | not started |
 | FR-7 | Going around the contract is visible | done in proof |
-| FR-8 | Clawback only under a case that has an order | not started |
+| FR-8 | Clawback only under a case that has an order, after a notice period | done in proof |
 | FR-9 | The issuer can take the freeze power back, with more than one signature | not started |
 | FR-10 | The reviewer cannot overturn a court order | done in proof |
 
@@ -58,8 +58,7 @@ confidential transfers). We make no claim to be first.
 **What would break?** See [ARCHITECTURE.md](ARCHITECTURE.md#what-can-break). The biggest open ones: the issuer's own
 key still works, and a complete freeze takes two transactions.
 
-**What edge cases are we missing?** A holder with no balance removing and re-adding the token; clawback while offers
-are open; a holder that is a contract; tokens sitting in a liquidity pool; a reviewer who never answers; lost
+**What edge cases are we missing?** A holder with no balance removing and re-adding the token; a holder that is a contract; tokens sitting in a liquidity pool; a reviewer who never answers; lost
 officer keys; a testnet reset.
 
 **What is overengineered?** For now: an on-chain registry of issuers, voting among reviewers, encrypted case files,
