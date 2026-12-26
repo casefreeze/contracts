@@ -4,6 +4,7 @@ mod handback;
 mod limits;
 mod records;
 mod refreeze;
+mod rotate;
 mod rules;
 mod signatures;
 mod take;

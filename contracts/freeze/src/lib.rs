@@ -13,6 +13,7 @@
 //! * The holder stays frozen while any of their cases is open.
 //! * A holder who re-creates an empty trustline is allowed again. An officer can `refreeze`.
 //! * The admin role goes back only when two officers and the reviewer sign and no case is open.
+//! * Officers are replaced only when two of them, the reviewer and everyone who joins sign.
 //! * Each change keeps a case stored for 90 days. Anyone can renew it with `keep_alive`.
 //! * Two officers can take tokens back only on a case with an order, only after the notice period,
 //!   and not while an appeal is unanswered unless the order is from a court.
@@ -28,7 +29,7 @@ pub use types::{Case, Config, Ending, Error};
 use soroban_sdk::{
     contract, contractimpl, panic_with_error, token::StellarAssetClient, Address, BytesN, Env, Vec,
 };
-use types::{Appealed, Confirmed, Decided, HandedBack, Key, Refrozen, Taken};
+use types::{Appealed, Confirmed, Decided, HandedBack, Key, OfficersChanged, Refrozen, Taken};
 
 #[contract]
 pub struct CaseFreeze;
@@ -44,17 +45,8 @@ impl CaseFreeze {
         cooldown: u64,
         notice: u64,
     ) {
-        let repeated = officers
-            .iter()
-            .enumerate()
-            .any(|(i, o)| officers.first_index_of(&o) != Some(i as u32));
-        if officers.len() < 2
-            || repeated
-            || officers.contains(&reviewer)
-            || emergency_window == 0
-            || cooldown == 0
-            || notice == 0
-        {
+        cases::check_people(e, &officers, &reviewer);
+        if emergency_window == 0 || cooldown == 0 || notice == 0 {
             panic_with_error!(e, Error::BadSetup);
         }
         let config = Config {
@@ -256,6 +248,20 @@ impl CaseFreeze {
         HandedBack { new_admin }.publish(e);
     }
 
+    /// Replaces the list of officers, for example when one leaves or loses a key. Open cases carry
+    /// on under the new list. Everyone who joins signs too, which proves that their key works.
+    pub fn rotate_officers(e: &Env, officer: Address, second: Address, officers: Vec<Address>) {
+        let mut config = cases::two_officers(e, &officer, &second);
+        config.reviewer.require_auth();
+        cases::check_people(e, &officers, &config.reviewer);
+        for joining in officers.iter().filter(|o| !config.officers.contains(o)) {
+            joining.require_auth();
+        }
+        config.officers = officers.clone();
+        e.storage().instance().set(&Key::Config, &config);
+        OfficersChanged { officers }.publish(e);
+    }
+
     pub fn appeal(e: &Env, case_id: u64, appeal: BytesN<32>) {
         let mut case = cases::get_open(e, case_id);
         case.holder.require_auth();
@@ -292,7 +298,7 @@ impl CaseFreeze {
         }
     }
 
-    /// Who may act, on which token, and the time limits. Fixed at deployment.
+    /// Who may act, on which token, and the time limits. Only the officers can change later.
     pub fn config(e: &Env) -> Config {
         cases::config(e)
     }

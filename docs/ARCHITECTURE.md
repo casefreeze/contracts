@@ -58,7 +58,7 @@ itself, so the record needs no event history, which public RPC servers keep only
 | `config`, `case`, `case_count` | nobody, read only | built |
 | `refreeze` | one officer, open case only | built |
 | `hand_back` | two officers and the reviewer, no case open | built |
-| `rotate_officers` | two officers and the reviewer | planned |
+| `rotate_officers` | two officers, the reviewer and everyone who joins | built |
 
 ## What one person cannot do
 
@@ -67,6 +67,17 @@ itself, so the record needs no event history, which public RPC servers keep only
   passed. Two officers with an order always can.
 - Lift an ordered freeze: that takes two officers, or the reviewer on an appeal.
 - Overturn a court order: the reviewer's disagreement is recorded, the freeze stays.
+
+## Changing officers
+
+`rotate_officers` takes the whole new list, so everyone who signs sees exactly who will be an officer.
+
+- Two current officers and the reviewer sign. So does everyone who joins: with a wrong address in a list of two, no
+  two officers could ever act again.
+- The list follows the same rules as at setup: at least two officers, nobody twice, and not the reviewer.
+- It works while cases are open. They carry on under the new list, and a new officer does not get around the time
+  limit on freezing the same holder again.
+- Somebody who leaves or loses a key does not have to sign, as long as two other officers can.
 
 ## Taking tokens back
 
@@ -107,7 +118,8 @@ that leave cannot be called back, while a removed offer can be placed again.
 | Two officers enter a fingerprint for an order that does not exist | the contract cannot tell; the record shows who |
 | Two officers release a court-ordered freeze early | the contract cannot check the court; the record shows who |
 | Reviewer never answers | record shows the appeal as overdue; no automatic release |
-| Lost officer keys | rotation, needing fewer than all officers |
+| An officer loses a key or leaves | `rotate_officers`, if two others can still sign; so appoint at least three |
+| The reviewer loses the key | nothing yet: the reviewer cannot be changed |
 
 ## Security notes
 

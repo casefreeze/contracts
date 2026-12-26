@@ -4,6 +4,8 @@ use soroban_sdk::{contracterror, contractevent, contracttype, Address, BytesN, V
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 #[repr(u32)]
 pub enum Error {
+    /// Fewer than two officers, somebody listed twice, a reviewer who is an officer, or a time
+    /// limit of zero.
     BadSetup = 1,
     NotAnOfficer = 2,
     /// The holder was already unauthorized without a case, so releasing them would grant
@@ -144,6 +146,12 @@ pub struct Taken {
 pub struct HandedBack {
     #[topic]
     pub new_admin: Address,
+}
+
+#[contractevent]
+pub struct OfficersChanged {
+    /// Everyone who is an officer from now on.
+    pub officers: Vec<Address>,
 }
 
 #[contractevent]

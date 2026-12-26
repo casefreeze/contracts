@@ -18,7 +18,16 @@
 - **Expiry is not automatic.** An unconfirmed freeze stays until somebody calls `release_expired`.
 - A case is kept 90 days from its last renewal. After that it is archived (it can be restored, it is not lost), and
   nothing renews it automatically yet.
-- Appeals have no deadline. Lost officer keys are not handled.
+- Appeals have no deadline.
+- **With only two officers, one lost key is enough to get stuck.** Changing officers takes two of them. With three
+  or more, one can be replaced.
+- **Adding an officer needs a tool that does not exist yet.** The Stellar CLI cannot sign for somebody inside a list.
+  It worked on testnet with a throwaway program (contract `CB6ZFARU…EUM2M`, 26 December 2026); the kit has no
+  command for it. Removing an officer works with the CLI.
+- **The reviewer cannot be changed.** Without the reviewer's key no appeal is answered, the officers cannot be
+  changed and the admin role cannot be handed back.
+- **A new key can belong to the same person.** An officer who freezes and is then given a new key could confirm their
+  own freeze with it. The contract sees keys, not people.
 - Tested only in unit tests, not on testnet: one officer withdrawing, several cases at once, an appeal under a court order not delaying a clawback.
 - Not tested at all: contract accounts as holders, liquidity pools.
 - A deleted trustline is checked on testnet only; the unit tests cannot reproduce it.

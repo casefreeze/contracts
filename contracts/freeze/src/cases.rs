@@ -1,6 +1,6 @@
 //! Who may act, and how a case is stored, opened and closed.
 
-use soroban_sdk::{panic_with_error, token::StellarAssetClient, Address, Env};
+use soroban_sdk::{panic_with_error, token::StellarAssetClient, Address, Env, Vec};
 
 use crate::types::{Case, CaseClosed, Config, Ending, Error, Frozen, Key};
 
@@ -12,6 +12,18 @@ const RENEW_BELOW: u32 = 60 * DAY;
 
 pub fn config(e: &Env) -> Config {
     e.storage().instance().get(&Key::Config).unwrap()
+}
+
+/// Checks that every rule needing two different people can be met: at least two officers, nobody
+/// listed twice, and a reviewer who is not one of them.
+pub fn check_people(e: &Env, officers: &Vec<Address>, reviewer: &Address) {
+    let repeated = officers
+        .iter()
+        .enumerate()
+        .any(|(i, o)| officers.first_index_of(&o) != Some(i as u32));
+    if officers.len() < 2 || repeated || officers.contains(reviewer) {
+        panic_with_error!(e, Error::BadSetup);
+    }
 }
 
 /// Checks that `who` is an officer and signed this call.

@@ -58,8 +58,8 @@ confidential transfers). We make no claim to be first.
 **What would break?** See [ARCHITECTURE.md](ARCHITECTURE.md#what-can-break). The biggest open ones: the issuer's own
 key still works, and a complete freeze takes two transactions.
 
-**What edge cases are we missing?** A holder that is a contract; tokens sitting in a liquidity pool; a reviewer who never answers; lost
-officer keys; a testnet reset.
+**What edge cases are we missing?** A holder that is a contract; tokens sitting in a liquidity pool; a reviewer who never answers or
+loses the key; a testnet reset.
 
 **What is overengineered?** For now: an on-chain registry of issuers, voting among reviewers, encrypted case files,
 our own server or database. None is built until a real need shows.

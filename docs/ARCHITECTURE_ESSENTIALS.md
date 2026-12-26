@@ -10,6 +10,7 @@
 - The holder stays frozen while any of their cases is open.
 - A case must always be closable, even if the holder deleted the trustline.
 - The admin role goes back only with two officers and the reviewer, and no case open.
+- Officers are replaced only with two officers, the reviewer and everyone who joins. Cases may be open.
 - The reviewer is not an officer.
 - Never release someone the contract did not freeze.
 - A complete freeze is two transactions: contract freeze, then full revoke by the issuer key.
