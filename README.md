@@ -32,10 +32,10 @@ stateDiagram-v2
     Ordered --> Closed: reviewer accepts an appeal (not a court order)
 ```
 
-## Proven on testnet (25 December 2026)
+## Proven on testnet (26 December 2026)
 
 Contract:
-[`CD7NBKSR…MFQW`](https://stellar.expert/explorer/testnet/contract/CD7NBKSRNSYVCWXIY5I2OOJY7CLBF4BCYGFEAR5KR5J73YPZRDHAMFQW).
+[`CCSEGMKZ…ZVUR`](https://stellar.expert/explorer/testnet/contract/CCSEGMKZUFWJGQ3GVYKNJJSIHZG73TLBXDMQBB4SHCTII5552OCVZVUR).
 Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the contract.
 
 | What happened | Result |
@@ -71,7 +71,7 @@ The contract lets an officer apply the case again, and reports the holder as goi
 | Repository | What it is | State |
 |---|---|---|
 | [contracts](https://github.com/casefreeze/contracts) | the case rules (Rust) | works on testnet |
-| [kit](https://github.com/casefreeze/kit) | Go command line and watcher for issuers and holders | not usable yet |
+| [kit](https://github.com/casefreeze/kit) | Go command line and watcher for issuers and holders | `watch` works on testnet; other commands not built |
 | [record](https://github.com/casefreeze/record) | public page showing every case and its state | data shapes only |
 
 ## Documents
