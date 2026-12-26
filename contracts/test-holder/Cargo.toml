@@ -1,0 +1,26 @@
+# A contract that holds tokens, for tests only: anyone can make it pay them out. It stands in for a
+# smart wallet or a vault, and is never deployed for real use.
+[package]
+name = "test-holder"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = "=28.0.0"
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
+
+[workspace]

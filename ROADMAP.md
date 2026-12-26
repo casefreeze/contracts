@@ -26,7 +26,8 @@ The kit and record repositories have their own.
 - [x] 1.7 Keep case storage alive (90 days from a change; anyone can renew)
 - [x] 1.8 Case dates, how it ended, and a count so every case can be read
 - [x] 1.9 The reviewer cannot release a court order
-- [ ] 1.10 Test contract accounts and liquidity pool holders
+- [~] 1.10 Test contract accounts and liquidity pool holders: a holder that is a contract, in unit tests and on testnet
+      (26 December 2026). A passkey smart wallet and liquidity pools are not tested
 - [x] 1.11 Anyone can read the setup with `config`, for the kit and the record
 
 ## Phase 4: Show and check

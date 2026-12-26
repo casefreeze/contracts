@@ -267,6 +267,7 @@ name = "casefreeze"
 version = "0.0.1"
 dependencies = [
  "soroban-sdk",
+ "test-holder",
 ]
 
 [[package]]
@@ -1853,6 +1854,13 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "test-holder"
+version = "0.0.1"
+dependencies = [
+ "soroban-sdk",
 ]
 
 [[package]]
