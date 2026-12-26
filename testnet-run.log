@@ -1,13 +1,13 @@
-wasm: 16282 bytes
-issuer: GCT3PSIZB6TTRAE7IP32XELKMTXE2Y57L5RP75KD6HZW3LS3ETSRB6DR
-holder: GBCHDWBV2S2KHGR4O6GTW224PCUCRSF3QUWAZVZ7BQONEOKXHKWEWRKJ
+wasm: 17407 bytes
+issuer: GA7YTGBZJ3S4RIRHK3N5XCC2MYFJZBQUD5XZJQ6FWWDNIPWPMBGHWNE6
+holder: GDYAZIPUWPWH7WKMWPCQ3QHV766E4AY7HJ54VDKRI733DLUWJJ3HAI2E
 ok      issuer can revoke and claw back
 ok      holder trusts FAIR
 ok      other trusts FAIR
 ok      holder receives 1000 units
 ok      holder offers 100 FAIR for XLM
-asset contract: CAVVZM5R4COM4OWE5BHCCYKQ6AY5NISL4L4GRWOWOH5BIZNOGEVOGH6X
-rules contract: CCSEGMKZUFWJGQ3GVYKNJJSIHZG73TLBXDMQBB4SHCTII5552OCVZVUR
+asset contract: CDAXIY4YEHXHOTLGWRPNBAUQSFH5CIJDWV6BY4UU476BREMN4CCYGW75
+rules contract: CC2ZBIT6H7DSEZAWH535DASC5TDIA7BS2U7CYON2A5IHF47L5WNE7YOD
 ok      asset admin handed to the rules contract
 --- one officer, emergency
 ok      holder can send before any freeze
@@ -80,9 +80,14 @@ bypassed before the issuer acts: false
 ok      issuer unfreezes with its own key, going around the rules
 bypassed after: true
 cases recorded: 7
+--- officer two loses the key while a case is open
+refused leaving only one officer -> Error(Contract, #1)
+refused adding someone who has not signed -> Missing signing key for account GDFREUFWVT4UL4EINYGRC245LFADMR57IJXQJ3KTSN2B3YXS5GZLZ7KV
+ok      the other two and the reviewer remove officer two
+refused officer two acting after that -> Error(Contract, #2)
 --- handing the admin role back
 refused handing back while a case is open -> Error(Contract, #19)
-ok      two officers release the last case
+ok      the officers who are left release the last case
 ok      two officers and the reviewer hand the role back
 ok      the issuer is the admin again
 DONE

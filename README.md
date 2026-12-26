@@ -20,6 +20,7 @@ The issuer hands the freeze power to a contract. From then on, a freeze made thr
 - **Taking tokens back** needs two officers, an order and a notice period, and waits for an unanswered appeal
   unless the order is from a court.
 - **A way out.** The issuer gets the power back with two officers and the reviewer, once no case is open.
+- **Officers can change.** Two of them, the reviewer and everyone who joins sign. Open cases carry on.
 - **A public record**, including whether the issuer went around the contract with its own key.
 
 ```mermaid
@@ -35,7 +36,7 @@ stateDiagram-v2
 ## Proven on testnet (26 December 2026)
 
 Contract:
-[`CCSEGMKZ…ZVUR`](https://stellar.expert/explorer/testnet/contract/CCSEGMKZUFWJGQ3GVYKNJJSIHZG73TLBXDMQBB4SHCTII5552OCVZVUR).
+[`CC2ZBIT6…7YOD`](https://stellar.expert/explorer/testnet/contract/CC2ZBIT6H7DSEZAWH535DASC5TDIA7BS2U7CYON2A5IHF47L5WNE7YOD).
 Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the contract.
 
 | What happened | Result |
@@ -53,6 +54,7 @@ Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the c
 | Taking the whole balance while 50 are on sale | refused until a full revoke removed the offer |
 | The issuer unfreezes with its own key | the contract reported the bypass |
 | A frozen holder deletes the empty trustline and adds it back | allowed again, until an officer applied the case again |
+| An officer loses the key while a case is open | the other two and the reviewer removed that officer, and closed the case |
 | Handing the power back while a case is open, then with none | refused, then the issuer was the admin again |
 | Reading the cases | seven counted; closed ones say how they ended |
 
@@ -72,7 +74,7 @@ The contract lets an officer apply the case again, and reports the holder as goi
 |---|---|---|
 | [contracts](https://github.com/casefreeze/contracts) | the case rules (Rust) | works on testnet |
 | [kit](https://github.com/casefreeze/kit) | Go command line and watcher for issuers and holders | `setup`, `freeze`, `revoke`, `confirm`, `release`, `decide`, `clawback` and `watch` work on testnet |
-| [record](https://github.com/casefreeze/record) | public page showing every case and its state | data shapes only |
+| [record](https://github.com/casefreeze/record) | public page showing every case and its state | reads every case on testnet and writes the pages; not hosted yet |
 
 ## Documents
 

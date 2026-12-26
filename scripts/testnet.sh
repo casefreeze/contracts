@@ -18,14 +18,14 @@ stellar contract build >/tmp/cf-build.log 2>&1 || { tail -20 /tmp/cf-build.log; 
 WASM=$CARGO_TARGET_DIR/wasm32v1-none/release/casefreeze.wasm
 say "wasm: $(stat -c %s "$WASM") bytes"
 
-# Six accounts, funded at the same time.
+# Seven accounts, funded at the same time.
 RUN=cf$(date +%s)
-for n in issuer one two reviewer holder other; do
+for n in issuer one two three reviewer holder other; do
   stellar keys generate "$RUN-$n" --fund >/tmp/$RUN-$n.log 2>&1 &
 done
 wait
 addr() { stellar keys address "$RUN-$1"; }
-ISSUER=$(addr issuer); ONE=$(addr one); TWO=$(addr two); REVIEWER=$(addr reviewer); HOLDER=$(addr holder); OTHER=$(addr other)
+ISSUER=$(addr issuer); ONE=$(addr one); TWO=$(addr two); THREE=$(addr three); REVIEWER=$(addr reviewer); HOLDER=$(addr holder); OTHER=$(addr other)
 ASSET="FAIR:$ISSUER"
 say "issuer: $ISSUER"; say "holder: $HOLDER"
 
@@ -48,7 +48,7 @@ tx "holder offers 100 FAIR for XLM" stellar tx new manage-sell-offer --source "$
 
 SAC=$(stellar contract asset deploy --asset "$ASSET" --source "$RUN-issuer" 2>/tmp/$RUN-sac.log) || { cat /tmp/$RUN-sac.log; die "asset contract"; }
 say "asset contract: $SAC"
-RULES=$(stellar contract deploy --wasm "$WASM" --source "$RUN-issuer" -- --token "$SAC" --officers "[\"$ONE\",\"$TWO\"]" --reviewer "$REVIEWER" --emergency_window $WINDOW --cooldown $COOLDOWN --notice $NOTICE 2>/tmp/$RUN-rules.log) || { cat /tmp/$RUN-rules.log; die "rules contract"; }
+RULES=$(stellar contract deploy --wasm "$WASM" --source "$RUN-issuer" -- --token "$SAC" --officers "[\"$ONE\",\"$TWO\",\"$THREE\"]" --reviewer "$REVIEWER" --emergency_window $WINDOW --cooldown $COOLDOWN --notice $NOTICE 2>/tmp/$RUN-rules.log) || { cat /tmp/$RUN-rules.log; die "rules contract"; }
 say "rules contract: $RULES"
 tx "asset admin handed to the rules contract" stellar contract invoke --id "$SAC" --source "$RUN-issuer" -- set_admin --new_admin "$RULES"
 
@@ -167,10 +167,20 @@ tx "issuer unfreezes with its own key, going around the rules" flags --set-autho
 say "bypassed after: $(read_ bypassed --holder "$HOLDER")"
 say "cases recorded: $(read_ case_count)"
 
+say "--- officer two loses the key while a case is open"
+# change <the whole new list>. The reviewer sends it. The CLI cannot sign for people inside a list, so a joining
+# officer's signature is only shown to be missing here.
+change() { call reviewer rotate_officers --officer "$RUN-one" --second "$RUN-three" --officers "$1"; }
+refused 'Error(Contract, #1)' "leaving only one officer" change "[\"$ONE\"]"
+refused "Missing signing key for account $OTHER" "adding someone who has not signed" change "[\"$ONE\",\"$THREE\",\"$OTHER\"]"
+tx "the other two and the reviewer remove officer two" change "[\"$ONE\",\"$THREE\"]"
+read_ config | grep -qF "\"officers\":[\"$ONE\",\"$THREE\"]" || die "the list of officers did not change"
+refused 'Error(Contract, #2)' "officer two acting after that" two_release "$ID"
+
 say "--- handing the admin role back"
-hand() { call reviewer hand_back --officer "$RUN-one" --second "$RUN-two" --new_admin "$ISSUER"; }
+hand() { call reviewer hand_back --officer "$RUN-one" --second "$RUN-three" --new_admin "$ISSUER"; }
 refused 'Error(Contract, #19)' "handing back while a case is open" hand
-tx "two officers release the last case" two_release "$ID"
+tx "the officers who are left release the last case" call one release --officer "$ONE" --second "$RUN-three" --case_id "$ID"
 tx "two officers and the reviewer hand the role back" hand
 ADMIN=$(stellar contract invoke --id "$SAC" --source "$RUN-other" --send=no -- admin 2>/dev/null | tr -d '"')
 [ "$ADMIN" = "$ISSUER" ] || die "admin is $ADMIN, not the issuer"
