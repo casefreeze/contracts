@@ -21,9 +21,9 @@ empty modules they need.
 
 | Title | Steps | Done when |
 |---|---|---|
-| Read a holder's trustline flags | one function and test | returns authorized, limited or revoked |
-| Turn contract error numbers into sentences | a table and test | every error has one |
-| Fingerprint a reason file | hash a file, test with a fixture | same file gives same value |
+| `verify` command: check a document against a case | one command and tests | says match or no match for the reason, order, appeal or decision |
+| `config` command: who the officers and reviewer are, and the time limits | print what the `config` call returns | example output in README |
+| Take the contract address and RPC server from the environment | read `CASEFREEZE_CONTRACT` and `CASEFREEZE_RPC` | a test shows a flag wins over the variable |
 | `status` command | print open cases and flags | example output in README |
 | `appeal` command | wrap the appeal call | test against a mocked client |
 | Example: a wallet explains a failed send | short script | runs against testnet |
