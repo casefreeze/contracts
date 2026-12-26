@@ -21,7 +21,8 @@ The kit and record repositories have their own.
 - [x] 1.4 Clawback while offers are open: tokens on sale cannot be taken until a full revoke (testnet)
 - [x] 1.5 Clawback under an ordered case, after a notice period
 - [x] 1.6 Admin role can be handed back; officers can be replaced (26 December 2026)
-- [ ] 1.12 Replace a reviewer who lost the key or left
+- [~] 1.12 Replace a reviewer who lost the key or left: a spare key on the reviewer's account covers a lost key or a
+      handover (26 December 2026). Replacing a reviewer who will not act is not built
 - [x] 1.7 Keep case storage alive (90 days from a change; anyone can renew)
 - [x] 1.8 Case dates, how it ended, and a count so every case can be read
 - [x] 1.9 The reviewer cannot release a court order

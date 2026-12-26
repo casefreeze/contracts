@@ -24,8 +24,12 @@
 - **Adding an officer needs the kit.** The Stellar CLI cannot sign for somebody inside a list. The kit's
   `prepare-officers`, `approve-officers` and `submit-officers` can, and ran on testnet (26 December 2026). The file
   goes from signer to signer in turn; copies signed separately cannot be joined.
-- **The reviewer cannot be changed.** Without the reviewer's key no appeal is answered, the officers cannot be
-  changed and the admin role cannot be handed back.
+- **The reviewer's address cannot be changed.** A spare key on that account covers a lost key or a handover (the kit
+  signs with it, run on testnet 26 December 2026). It has to be added beforehand and is as powerful as the first. A
+  reviewer who will not act, or loses every key, cannot be replaced: no appeal is answered, the officers cannot be
+  changed and the admin role cannot be handed back. The record shows the same address whoever holds its keys.
+- **The contract compares addresses, not keys.** A reviewer can list an officer's key on their account. The kit refuses
+  that at setup and when signing; other tools and the record do not check.
 - **A new key can belong to the same person.** An officer who freezes and is then given a new key could confirm their
   own freeze with it. The contract sees keys, not people.
 - Tested only in unit tests, not on testnet: one officer withdrawing, several cases at once, an appeal under a court order not delaying a clawback.

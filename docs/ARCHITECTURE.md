@@ -119,7 +119,7 @@ that leave cannot be called back, while a removed offer can be placed again.
 | Two officers release a court-ordered freeze early | the contract cannot check the court; the record shows who |
 | Reviewer never answers | record shows the appeal as overdue; no automatic release |
 | An officer loses a key or leaves | `rotate_officers`, if two others can still sign; so appoint at least three |
-| The reviewer loses the key | nothing yet: the reviewer cannot be changed |
+| The reviewer loses a key | a spare key on the same account, added beforehand; the address stays the same |
 
 ## Security notes
 
