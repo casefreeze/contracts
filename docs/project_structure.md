@@ -16,7 +16,7 @@ kit/
   trustline/                  full revoke and flag reading
   watch/                      what needs attention
 record/
-  src/pages/                  asset overview, one case
-  src/data/                   what the pages show
-  test/
+  main.go                     reads one deployment and writes its pages
+  internal/read/              every case and the rules, from the chain
+  internal/page/              the list, one page a case, their look
 ```

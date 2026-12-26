@@ -13,7 +13,7 @@ flowchart LR
     R -->|reads| T
 ```
 
-No server and no database. The record page reads the chain through Stellar RPC.
+No server and no database. The record is made by reading the chain through Stellar RPC, and says when it was read.
 
 ## Stack
 
@@ -21,7 +21,7 @@ No server and no database. The record page reads the chain through Stellar RPC.
 |---|---|
 | Contract | Rust, soroban-sdk 28.0.0 |
 | Kit | Go, `github.com/stellar/go-stellar-sdk` |
-| Record page | static site in TypeScript that reads the chain itself |
+| Record page | Go program that reads the chain and writes plain web pages |
 
 Nothing depends on Horizon, which Stellar's docs say is on its way out. The design does not replace anything.
 

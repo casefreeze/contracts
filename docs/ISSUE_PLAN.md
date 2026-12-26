@@ -32,10 +32,10 @@ empty modules they need.
 
 | Title | Steps | Done when |
 |---|---|---|
-| Case state badge | component for emergency, ordered, closed | a test for each state |
-| Time-left display | countdown for unconfirmed freezes | tested at zero and past |
-| Bypass warning banner | show when `bypassed` is true | screenshot in the PR |
-| Empty and error states | no cases, network failure | both visible in tests |
+| Case state badge | a small label for emergency, ordered, closed | a test for each state |
+| Time-left display | how long an unconfirmed freeze had left when the page was made | tested at zero and past |
+| Bypass warning banner | read `bypassed` for each open case and show it | screenshot in the PR |
+| Empty list and stale page | say so when there are no cases, or when the page is over a day old | both visible in tests |
 | Keyboard and screen reader pass on the case page | fix what the check finds | no serious findings |
 
 ## Phase 4: show (2)
