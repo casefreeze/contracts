@@ -60,7 +60,7 @@ Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the c
 
 A freeze made through Stellar's asset contract leaves the holder's **existing sell offers open**. In the test, 10
 tokens sold from a frozen account. A second step by the issuer (a full revoke) removed the offer, and the case could
-still be released afterwards. The kit is planned to do both.
+still be released afterwards. The kit's `freeze` does both.
 
 A frozen holder with no balance can also **delete the trustline and add it back**, and the new one is not frozen.
 The contract lets an officer apply the case again, and reports the holder as going around it until then. See
@@ -71,7 +71,7 @@ The contract lets an officer apply the case again, and reports the holder as goi
 | Repository | What it is | State |
 |---|---|---|
 | [contracts](https://github.com/casefreeze/contracts) | the case rules (Rust) | works on testnet |
-| [kit](https://github.com/casefreeze/kit) | Go command line and watcher for issuers and holders | `watch` works on testnet; other commands not built |
+| [kit](https://github.com/casefreeze/kit) | Go command line and watcher for issuers and holders | `freeze`, `revoke` and `watch` work on testnet |
 | [record](https://github.com/casefreeze/record) | public page showing every case and its state | data shapes only |
 
 ## Documents
