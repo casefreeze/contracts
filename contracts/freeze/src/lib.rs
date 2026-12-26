@@ -292,6 +292,11 @@ impl CaseFreeze {
         }
     }
 
+    /// Who may act, on which token, and the time limits. Fixed at deployment.
+    pub fn config(e: &Env) -> Config {
+        cases::config(e)
+    }
+
     pub fn case(e: &Env, case_id: u64) -> Case {
         cases::get(e, case_id)
     }

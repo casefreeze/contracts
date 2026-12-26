@@ -55,7 +55,7 @@ itself, so the record needs no event history, which public RPC servers keep only
 | `decide` | the reviewer | built |
 | `clawback` | two officers, see below | built |
 | `keep_alive` | anyone | built |
-| `case`, `case_count` | nobody, read only | built |
+| `config`, `case`, `case_count` | nobody, read only | built |
 | `refreeze` | one officer, open case only | built |
 | `hand_back` | two officers and the reviewer, no case open | built |
 | `rotate_officers` | two officers and the reviewer | planned |

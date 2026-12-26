@@ -25,6 +25,7 @@ The kit and record repositories have their own.
 - [x] 1.8 Case dates, how it ended, and a count so every case can be read
 - [x] 1.9 The reviewer cannot release a court order
 - [ ] 1.10 Test contract accounts and liquidity pool holders
+- [x] 1.11 Anyone can read the setup with `config`, for the kit and the record
 
 ## Phase 4: Show and check
 

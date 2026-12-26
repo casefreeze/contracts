@@ -55,6 +55,20 @@ fn each_way_of_closing_is_recorded_with_its_time() {
 }
 
 #[test]
+fn anyone_can_read_the_setup() {
+    let w = world();
+    w.env.set_auths(&[]); // nobody signs
+    let config = w.rules.config();
+    assert_eq!(config.token, w.token.address);
+    assert_eq!(config.officers, vec![&w.env, w.one.clone(), w.two.clone()]);
+    assert_eq!(config.reviewer, w.reviewer);
+    assert_eq!(
+        (config.emergency_window, config.cooldown, config.notice),
+        (WINDOW, COOLDOWN, NOTICE)
+    );
+}
+
+#[test]
 fn cases_are_counted_so_they_can_all_be_read() {
     let w = world();
     assert_eq!(w.rules.case_count(), 0);
