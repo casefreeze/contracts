@@ -2,6 +2,9 @@
 
 **Due process for freezing tokens on Stellar.** Testnet only. Not audited.
 
+[See example cases on the public record](https://casefreeze.github.io/record/) ·
+[Follow one case, start to finish](#one-case-start-to-finish)
+
 ## The problem
 
 An issuer of a regulated token on Stellar can stop a holder from moving their money with one signed transaction.
@@ -32,6 +35,56 @@ stateDiagram-v2
     Ordered --> Closed: two officers release
     Ordered --> Closed: reviewer accepts an appeal (not a court order)
 ```
+
+## One case, start to finish
+
+An issuer freezes a holder, the holder appeals, and the reviewer agrees with the holder. It is
+[case 2 on the public record](https://casefreeze.github.io/record/case/2/), made up and run on testnet.
+
+The commands are run from the [kit](https://github.com/casefreeze/kit) folder, where `casefreeze` stands for
+`go run ./cmd/casefreeze`. Each person has only their own keys. `C...` is the contract, `G...` an account and `N` the
+case number.
+
+**Once, before any freeze: the issuer sets the token up**, naming two or more officers, a reviewer for appeals and the
+time limits. `casefreeze.wasm` is this repository built with `stellar contract build`, and the issuer's key is in
+`CASEFREEZE_ISSUER_KEY`.
+
+```sh
+casefreeze setup --asset DEMO --officers G...,G... --reviewer G... --wasm casefreeze.wasm \
+    --emergency-window 72h --cooldown 168h --notice 24h --yes
+```
+
+**1. Two officers freeze the holder.** They give a reason and attach an order. The documents stay with the issuer; only
+their fingerprints go on the network. From now on the holder cannot send the token.
+
+```sh
+casefreeze freeze --contract C... --holder G... --reason reason.txt --order order.txt
+```
+
+This needs `CASEFREEZE_OFFICER_KEY`, `CASEFREEZE_SECOND_KEY` and `CASEFREEZE_ISSUER_KEY`. Officers on two computers
+use [`prepare`, `approve` and `submit`](https://github.com/casefreeze/kit#two-officers-two-computers) instead.
+
+**2. The holder appeals**, signing with their own key. The kit has no command for this yet, so it is the
+[Stellar CLI](https://developers.stellar.org/docs/tools/cli), where `holder` is the holder's identity. `sha256sum`
+prints the fingerprint of the holder's document: the 64 characters before the file name.
+
+```sh
+sha256sum appeal.txt
+stellar contract invoke --id C... --source holder --network testnet --send=yes -- appeal --case_id N --appeal FINGERPRINT
+```
+
+**3. The reviewer answers**, with `CASEFREEZE_REVIEWER_KEY`. `--reject` says the freeze was wrong: the case closes and
+the holder can send again. `--uphold` says it was right. A reviewer cannot lift a court order.
+
+```sh
+casefreeze decide --contract C... --case N --holder G... --decision answer.txt --reject
+```
+
+**4. Anyone can check it.** The [record](https://github.com/casefreeze/record) reads the cases from the network, with
+no key, and writes [a page](https://casefreeze.github.io/record/case/2/) showing each step and when it happened.
+
+Nothing makes the reviewer answer in time, and nobody but the people holding the documents can read them. See
+[docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## Proven on testnet (26 December 2026)
 
