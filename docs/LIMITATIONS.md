@@ -33,6 +33,11 @@
 - **A new key can belong to the same person.** An officer who freezes and is then given a new key could confirm their
   own freeze with it. The contract sees keys, not people.
 - Tested only in unit tests, not on testnet: one officer withdrawing, several cases at once, an appeal under a court order not delaying a clawback.
-- Not tested at all: contract accounts as holders, liquidity pools.
+- **A holder that is a contract** (a smart wallet, a vault) is frozen both ways: it cannot send or receive. Whatever
+  it holds for other people is frozen with it. It can appeal only if its own code can call `appeal`; one that cannot
+  has no appeal at all.
+- Contract holders were tested with a plain test contract (unit tests, and testnet on 26 December 2026), **not with a
+  passkey smart wallet**.
+- Not tested at all: liquidity pools.
 - A deleted trustline is checked on testnet only; the unit tests cannot reproduce it.
 - Not audited.
