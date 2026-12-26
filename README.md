@@ -73,7 +73,7 @@ The contract lets an officer apply the case again, and reports the holder as goi
 | Repository | What it is | State |
 |---|---|---|
 | [contracts](https://github.com/casefreeze/contracts) | the case rules (Rust) | works on testnet |
-| [kit](https://github.com/casefreeze/kit) | Go command line and watcher for issuers and holders | `setup`, `freeze`, `revoke`, `confirm`, `release`, `decide`, `clawback` and `watch` work on testnet |
+| [kit](https://github.com/casefreeze/kit) | Go command line and watcher for issuers and holders | `setup`, `freeze`, `revoke`, `confirm`, `release`, `decide`, `clawback`, `watch` and officer changes work on testnet |
 | [record](https://github.com/casefreeze/record) | public page showing every case and its state | reads every case on testnet and writes the pages; not hosted yet |
 
 ## Documents

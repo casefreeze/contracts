@@ -21,9 +21,9 @@
 - Appeals have no deadline.
 - **With only two officers, one lost key is enough to get stuck.** Changing officers takes two of them. With three
   or more, one can be replaced.
-- **Adding an officer needs a tool that does not exist yet.** The Stellar CLI cannot sign for somebody inside a list.
-  It worked on testnet with a throwaway program (contract `CB6ZFARU…EUM2M`, 26 December 2026); the kit has no
-  command for it. Removing an officer works with the CLI.
+- **Adding an officer needs the kit.** The Stellar CLI cannot sign for somebody inside a list. The kit's
+  `prepare-officers`, `approve-officers` and `submit-officers` can, and ran on testnet (26 December 2026). The file
+  goes from signer to signer in turn; copies signed separately cannot be joined.
 - **The reviewer cannot be changed.** Without the reviewer's key no appeal is answered, the officers cannot be
   changed and the admin role cannot be handed back.
 - **A new key can belong to the same person.** An officer who freezes and is then given a new key could confirm their
