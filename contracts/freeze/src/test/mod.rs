@@ -21,6 +21,7 @@ use soroban_sdk::{
 pub const WINDOW: u64 = 1000;
 pub const COOLDOWN: u64 = 5000;
 pub const NOTICE: u64 = 300;
+pub const ANSWER: u64 = 700;
 
 pub struct World {
     pub env: Env,
@@ -61,6 +62,7 @@ pub fn world() -> World {
             WINDOW,
             COOLDOWN,
             NOTICE,
+            ANSWER,
         ),
     );
     let admin = StellarAssetClient::new(&env, &token);

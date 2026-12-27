@@ -1,4 +1,5 @@
-//! What a holder's appeal is worth: officers cannot simply start again.
+//! What a holder's appeal is worth: officers cannot simply start again, and the reviewer cannot
+//! simply stay silent.
 
 use super::*;
 
@@ -83,6 +84,62 @@ fn a_refused_appeal_does_not_protect_the_holder() {
     w.answer(case, true);
     w.rules.release(&w.one, &w.two, &case);
     w.freeze_with_order(false);
+    assert!(!w.can_send());
+}
+
+#[test]
+fn an_appeal_with_no_answer_in_time_releases_the_holder() {
+    let w = world();
+    let case = w.freeze_with_order(false);
+    w.wait(ANSWER * 2);
+    refused(w.rules.try_release_unanswered(&case), Error::AnswerNotLate);
+    w.appeal(case);
+    w.wait(ANSWER - 1);
+    refused(w.rules.try_release_unanswered(&case), Error::AnswerNotLate);
+    w.wait(1);
+    w.env.set_auths(&[]); // nobody signs anything
+    w.rules.release_unanswered(&case);
+    w.env.mock_all_auths();
+    assert_eq!(w.rules.case(&case).ending, Ending::Unanswered);
+    assert!(w.can_send());
+    w.cannot_freeze(Error::Cleared);
+}
+
+#[test]
+fn a_late_answer_can_only_be_in_favour_of_the_holder() {
+    let w = world();
+    let case = w.freeze_with_order(false);
+    w.appeal(case);
+    w.wait(ANSWER);
+    refused(
+        w.rules.try_decide(&case, &true, &hash(&w.env, 4)),
+        Error::AnswerTooLate,
+    );
+    refused(w.rules.try_refreeze(&w.one, &case), Error::Expired);
+    w.answer(case, false);
+    assert_eq!(w.rules.case(&case).ending, Ending::AppealAccepted);
+    assert!(w.can_send());
+}
+
+#[test]
+fn an_answered_appeal_is_never_late() {
+    let w = world();
+    let case = w.freeze_with_order(false);
+    w.appeal(case);
+    w.answer(case, true);
+    w.wait(ANSWER);
+    refused(w.rules.try_release_unanswered(&case), Error::AnswerNotLate);
+    assert!(!w.can_send());
+}
+
+#[test]
+fn a_court_order_does_not_wait_for_the_reviewer() {
+    let w = world();
+    let case = w.freeze_with_order(true);
+    w.appeal(case);
+    w.wait(ANSWER);
+    refused(w.rules.try_release_unanswered(&case), Error::AnswerNotLate);
+    w.answer(case, true); // late, and still recorded
     assert!(!w.can_send());
 }
 

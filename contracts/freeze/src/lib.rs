@@ -10,6 +10,8 @@
 //!   Two officers with an order always can.
 //! * The holder can appeal once per case. A reviewer who rejects the freeze releases it, except on
 //!   a court order, which only two officers can release.
+//! * The reviewer has `answer_time` seconds. After that anyone can release the holder with
+//!   `release_unanswered`, except on a court order.
 //! * When the reviewer accepts an appeal, or a freeze with an order ends while the appeal has no
 //!   answer, only a court order can freeze that holder again until `cooldown` seconds have passed.
 //! * A holder has at most one open case that is not from a court, and stays frozen while any of
@@ -23,6 +25,9 @@
 //!
 //! Only fingerprints (hashes) of reasons, orders and appeals are stored, never their text.
 #![no_std]
+// The constructor takes the whole setup at once, so that a contract is never half configured. The allow has to
+// cover the crate, because the contract macros copy the list of arguments.
+#![allow(clippy::too_many_arguments)]
 
 mod cases;
 mod types;
@@ -47,9 +52,10 @@ impl CaseFreeze {
         emergency_window: u64,
         cooldown: u64,
         notice: u64,
+        answer_time: u64,
     ) {
         cases::check_people(e, &officers, &reviewer);
-        if emergency_window == 0 || cooldown == 0 || notice == 0 {
+        if emergency_window == 0 || cooldown == 0 || notice == 0 || answer_time == 0 {
             panic_with_error!(e, Error::BadSetup);
         }
         let config = Config {
@@ -59,6 +65,7 @@ impl CaseFreeze {
             emergency_window,
             cooldown,
             notice,
+            answer_time,
         };
         e.storage().instance().set(&Key::Config, &config);
     }
@@ -181,6 +188,15 @@ impl CaseFreeze {
         cases::close(e, case_id, case, Ending::Expired);
     }
 
+    /// Anyone can release a holder whose appeal the reviewer did not answer in time.
+    pub fn release_unanswered(e: &Env, case_id: u64) {
+        let case = cases::get_open(e, case_id);
+        if !cases::answer_late(e, &case) {
+            panic_with_error!(e, Error::AnswerNotLate);
+        }
+        cases::close(e, case_id, case, Ending::Unanswered);
+    }
+
     /// One officer can withdraw a freeze that has no order yet.
     pub fn withdraw(e: &Env, officer: Address, case_id: u64) {
         cases::officer(e, &officer);
@@ -233,7 +249,7 @@ impl CaseFreeze {
     pub fn refreeze(e: &Env, officer: Address, case_id: u64) {
         let config = cases::officer(e, &officer);
         let case = cases::get_open(e, case_id);
-        if cases::lapsed(e, &case) {
+        if cases::lapsed(e, &case) || cases::answer_late(e, &case) {
             panic_with_error!(e, Error::Expired);
         }
         StellarAssetClient::new(e, &config.token).set_authorized(&case.holder, &false);
@@ -281,7 +297,8 @@ impl CaseFreeze {
         Appealed { case_id, appeal }.publish(e);
     }
 
-    /// The reviewer answers an appeal. `upheld` means the freeze was right.
+    /// The reviewer answers an appeal. `upheld` means the freeze was right, which the reviewer can
+    /// say only in time.
     pub fn decide(e: &Env, case_id: u64, upheld: bool, decision: BytesN<32>) {
         cases::config(e).reviewer.require_auth();
         let mut case = cases::get_open(e, case_id);
@@ -290,6 +307,9 @@ impl CaseFreeze {
         }
         if case.decision.is_some() {
             panic_with_error!(e, Error::AlreadyDecided);
+        }
+        if upheld && cases::answer_late(e, &case) {
+            panic_with_error!(e, Error::AnswerTooLate);
         }
         case.decision = Some(decision.clone());
         cases::save(e, case_id, &case);

@@ -3,6 +3,9 @@
 - **A contract freeze leaves open sell offers.** Documented Stellar behaviour. 10 tokens sold from a frozen test
   account. A full revoke by the issuer's key removes them; the contract cannot do that itself.
 - **The issuer's own key still works.** The contract only detects an unfreeze, and only while a case is open.
+- **A silent reviewer releases the holder** after the answer time, unless the order is from a court. That is meant to
+  protect holders, and it means an issuer has to choose a reviewer who will be there. Somebody still has to send
+  `release_unanswered`: nothing runs on a timer.
 - **Handing back needs the reviewer.** A reviewer who disappears, or who will not sign, keeps the issuer's admin role
   in the contract. Until it is handed back, minting through the asset contract is unreachable; the issuer's classic
   mint and clawback still work, outside any case.
@@ -20,7 +23,7 @@
 - **Expiry is not automatic.** An unconfirmed freeze stays until somebody calls `release_expired`.
 - A case is kept 90 days from its last renewal. After that it is archived (it can be restored, it is not lost), and
   nothing renews it automatically yet.
-- Appeals have no deadline.
+- A holder can appeal at any time while the case is open. There is no deadline for that, only for the answer.
 - **With only two officers, one lost key is enough to get stuck.** Changing officers takes two of them. With three
   or more, one can be replaced.
 - **Adding an officer needs the kit.** The Stellar CLI cannot sign for somebody inside a list. The kit's
@@ -28,8 +31,8 @@
   goes from signer to signer in turn; copies signed separately cannot be joined.
 - **The reviewer's address cannot be changed.** A spare key on that account covers a lost key or a handover (the kit
   signs with it, run on testnet 26 December 2026). It has to be added beforehand and is as powerful as the first. A
-  reviewer who will not act, or loses every key, cannot be replaced: no appeal is answered, the officers cannot be
-  changed and the admin role cannot be handed back. The record shows the same address whoever holds its keys.
+  reviewer who will not act, or loses every key, cannot be replaced: appeals are released unanswered, but the officers cannot be changed
+  and the admin role cannot be handed back. The record shows the same address whoever holds its keys.
 - **The contract compares addresses, not keys.** A reviewer can list an officer's key on their account. The kit refuses
   that at setup and when signing; other tools and the record do not check.
 - **A new key can belong to the same person.** An officer who freezes and is then given a new key could confirm their

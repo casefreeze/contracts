@@ -48,15 +48,12 @@ check "the reviewer must sign a change of officers" lib.rs $'config.reviewer.req
 check "a new officer must sign" lib.rs 'joining.require_auth();' ''
 check "a new list of officers is checked" lib.rs 'cases::check_people(e, &officers, &config.reviewer);' ''
 check "no hand-back while a case is open" lib.rs 'panic_with_error!(e, Error::CasesOpen);' ''
-check "a lapsed case is not applied again" lib.rs 'if cases::lapsed(e, &case) {
-            panic_with_error!(e, Error::Expired);
-        }
-        StellarAssetClient' 'if false {
-            panic_with_error!(e, Error::Expired);
-        }
-        StellarAssetClient'
+check "a lapsed case is not applied again" lib.rs 'if cases::lapsed(e, &case) || cases::answer_late(e, &case) {' 'if false {'
 check "only one open case that is not from a court" cases.rs 'panic_with_error!(e, Error::AlreadyOpen);' ''
 check "a won appeal stops a new freeze" cases.rs 'panic_with_error!(e, Error::Cleared);' ''
 check "one officer cannot protect a holder" cases.rs '&& case.order.is_some();' ';'
+check "a silent reviewer is waited for only so long" lib.rs 'panic_with_error!(e, Error::AnswerNotLate);' ''
+check "a late answer cannot uphold a freeze" lib.rs 'panic_with_error!(e, Error::AnswerTooLate);' ''
+check "a court order does not wait for the reviewer" cases.rs '!case.court && case.appeal.is_some()' 'case.appeal.is_some()'
 
 exit $missed

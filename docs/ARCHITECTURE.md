@@ -30,7 +30,7 @@ Nothing depends on Horizon, which Stellar's docs say is on its way out. The desi
 One contract per asset.
 
 ```text
-Config  token, officers[], reviewer, emergency_window, cooldown, notice
+Config  token, officers[], reviewer, emergency_window, cooldown, notice, answer_time
 Next    number of the next case
 Case(n) holder, opened_by, reason, order?, court, ordered_at, taken, expires_at, appeal?, decision?, ending, opened_at,
         appealed_at, closed_at
@@ -53,6 +53,7 @@ itself, so the record needs no event history, which public RPC servers keep only
 | `release` | two officers | built |
 | `appeal` | the holder | built |
 | `decide` | the reviewer | built |
+| `release_unanswered` | nobody, once the reviewer's time has passed | built |
 | `clawback` | two officers, see below | built |
 | `keep_alive` | anyone | built |
 | `config`, `case`, `case_count` | nobody, read only | built |
@@ -76,6 +77,12 @@ itself, so the record needs no event history, which public RPC servers keep only
   cooldown has passed. So can releasing an ordered freeze before the reviewer answers.
 - **Not one officer's gift.** A freeze without an order cannot protect anybody unless the reviewer accepts the appeal,
   or one officer could shield a friend by freezing them and taking it back.
+
+## The reviewer has a time limit
+
+`answer_time` seconds after an appeal, if there is no answer and the order is not from a court, anyone can call
+`release_unanswered`. From then on the reviewer can still accept the appeal, but can no longer uphold the freeze, and
+an officer cannot apply it again. An unanswered appeal keeps blocking a clawback until the case is closed.
 
 ## Changing officers
 
@@ -126,7 +133,7 @@ that leave cannot be called back, while a removed offer can be placed again.
 | An expired freeze stays in place until somebody calls `release_expired` | anyone can; the kit and record offer it |
 | Two officers enter a fingerprint for an order that does not exist | the contract cannot tell; the record shows who |
 | Two officers release a court-ordered freeze early | the contract cannot check the court; the record shows who |
-| Reviewer never answers | record shows the appeal as overdue; no automatic release |
+| Reviewer never answers | anyone can release the holder after `answer_time`; court orders excepted |
 | An officer loses a key or leaves | `rotate_officers`, if two others can still sign; so appoint at least three |
 | The reviewer loses a key | a spare key on the same account, added beforehand; the address stays the same |
 

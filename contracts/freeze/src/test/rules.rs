@@ -145,25 +145,40 @@ fn a_bad_setup_is_refused() {
     let (a, b) = (Address::generate(&env), Address::generate(&env));
     let c = Address::generate(&env);
     let pair = vec![&env, a.clone(), b.clone()];
-    let made = |officers, reviewer, window, cooldown, notice| {
+    let made = |officers, reviewer, window, cooldown, notice, answer| {
         let token = Address::generate(&env);
         std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
             env.register(
                 CaseFreeze,
-                (token, officers, reviewer, window, cooldown, notice),
+                (token, officers, reviewer, window, cooldown, notice, answer),
             )
         }))
         .is_ok()
     };
     // Without this one, the refusals below could all be failing for another reason.
-    assert!(made(pair.clone(), c.clone(), WINDOW, COOLDOWN, NOTICE));
+    assert!(made(
+        pair.clone(),
+        c.clone(),
+        WINDOW,
+        COOLDOWN,
+        NOTICE,
+        ANSWER
+    ));
 
     let one = vec![&env, a.clone()];
     let twice = vec![&env, a.clone(), a.clone()];
-    assert!(!made(one, b.clone(), WINDOW, COOLDOWN, NOTICE));
-    assert!(!made(twice, b.clone(), WINDOW, COOLDOWN, NOTICE));
-    assert!(!made(pair.clone(), a.clone(), WINDOW, COOLDOWN, NOTICE));
-    assert!(!made(pair.clone(), c.clone(), 0, COOLDOWN, NOTICE));
-    assert!(!made(pair.clone(), c.clone(), WINDOW, 0, NOTICE));
-    assert!(!made(pair, c, WINDOW, COOLDOWN, 0));
+    assert!(!made(one, b.clone(), WINDOW, COOLDOWN, NOTICE, ANSWER));
+    assert!(!made(twice, b.clone(), WINDOW, COOLDOWN, NOTICE, ANSWER));
+    assert!(!made(
+        pair.clone(),
+        a.clone(),
+        WINDOW,
+        COOLDOWN,
+        NOTICE,
+        ANSWER
+    ));
+    assert!(!made(pair.clone(), c.clone(), 0, COOLDOWN, NOTICE, ANSWER));
+    assert!(!made(pair.clone(), c.clone(), WINDOW, 0, NOTICE, ANSWER));
+    assert!(!made(pair.clone(), c.clone(), WINDOW, COOLDOWN, 0, ANSWER));
+    assert!(!made(pair, c, WINDOW, COOLDOWN, NOTICE, 0));
 }

@@ -39,6 +39,10 @@ pub enum Error {
     /// The holder's last appeal was accepted or never refused, so for now only a court order can
     /// freeze them.
     Cleared = 21,
+    /// The reviewer can no longer uphold a freeze: the time to answer the appeal has passed.
+    AnswerTooLate = 22,
+    /// There is no appeal whose time to be answered has passed.
+    AnswerNotLate = 23,
 }
 
 #[contracttype]
@@ -51,6 +55,8 @@ pub struct Config {
     pub cooldown: u64,
     /// Seconds after an order before any tokens can be taken back.
     pub notice: u64,
+    /// Seconds the reviewer has to answer an appeal.
+    pub answer_time: u64,
 }
 
 /// How a case ended.
@@ -68,6 +74,8 @@ pub enum Ending {
     Released = 3,
     /// The reviewer agreed with the holder.
     AppealAccepted = 4,
+    /// The reviewer did not answer the appeal in time.
+    Unanswered = 5,
 }
 
 #[contracttype]

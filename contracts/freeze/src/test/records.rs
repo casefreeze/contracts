@@ -66,6 +66,7 @@ fn anyone_can_read_the_setup() {
         (config.emergency_window, config.cooldown, config.notice),
         (WINDOW, COOLDOWN, NOTICE)
     );
+    assert_eq!(config.answer_time, ANSWER);
 }
 
 #[test]

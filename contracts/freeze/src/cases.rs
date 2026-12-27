@@ -101,6 +101,13 @@ pub fn lapsed(e: &Env, case: &Case) -> bool {
     case.order.is_none() && e.ledger().timestamp() >= case.expires_at
 }
 
+/// True once the reviewer has had their time and the appeal has no answer. A court order does not
+/// wait for the reviewer, so it is never late.
+pub fn answer_late(e: &Env, case: &Case) -> bool {
+    let due = case.appealed_at.saturating_add(config(e).answer_time);
+    !case.court && case.appeal.is_some() && case.decision.is_none() && e.ledger().timestamp() >= due
+}
+
 /// True when a case ends in a way that protects the holder for a while: the reviewer accepted
 /// their appeal, or a freeze with an order ended while their appeal had no answer, so that officers
 /// cannot release it and start again. A freeze without an order is one officer's act, and cannot

@@ -31,6 +31,8 @@ The kit and record repositories have their own.
 - [x] 1.11 Anyone can read the setup with `config`, for the kit and the record
 - [x] 1.13 A won appeal cannot be undone by opening another case: one open case that is not from a court, and then
       only a court order until the cooldown has passed (unit tests, 27 December 2026)
+- [x] 1.14 The reviewer has a time to answer an appeal; after it anyone can release the holder, court orders excepted
+      (unit tests, 27 December 2026)
 
 ## Phase 4: Show and check
 
