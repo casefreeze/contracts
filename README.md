@@ -19,9 +19,9 @@ The issuer hands the freeze power to a contract. From then on, a freeze made thr
 - **Two people.** One officer can freeze at once in an emergency. A second must attach an order to keep it.
 - **An end.** An emergency freeze that nobody confirms can be lifted by anyone after a time limit, and one officer
   cannot simply freeze again.
-- **An appeal.** The holder files it, a named reviewer answers it in a set time, or anyone can release the holder. A
-  court order stays with the court. A holder who wins cannot simply be frozen again: for a set time that takes a
-  court order.
+- **An appeal.** The holder files it, and a named reviewer answers it. The reviewer cannot uphold a freeze before
+  there is an order, and from then has a set time, after which anyone can release the holder. A court order stays with
+  the court. A holder who wins cannot simply be frozen again: for a set time that takes a court order.
 - **Taking tokens back** needs two officers, an order and a notice period, and waits for an unanswered appeal
   unless the order is from a court.
 - **A way out.** The issuer gets the power back with two officers and the reviewer, once no case is open.
@@ -98,13 +98,14 @@ the people holding the documents can read them. See
 ## Proven on testnet (27 December 2026)
 
 Contract:
-[`CCNXJBCH…T4Q2`](https://stellar.expert/explorer/testnet/contract/CCNXJBCHUQ5Q6R6RMDVEZ3BMURX46Q5OK6LGF6UCHAZHYIL3BYLTD4Q2).
+[`CD5ERAQW…BCVV`](https://stellar.expert/explorer/testnet/contract/CD5ERAQWZEAG5KGO5HF7VXKR6J52GINUSMBPGB2FFLGGBQ6H2LH2BCVV).
 Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the contract.
 
 | What happened | Result |
 |---|---|
 | A stranger tries to freeze | refused |
 | One officer freezes, the holder tries to send | refused |
+| The holder appeals that freeze, the reviewer tries to uphold it with no order | refused |
 | Nobody confirms within 90 seconds | anyone lifted the freeze |
 | The same officer tries to freeze again straight away | refused |
 | Two officers freeze, the holder appeals, the reviewer accepts | the holder could send again |

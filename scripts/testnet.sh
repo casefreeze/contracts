@@ -94,6 +94,8 @@ fi
 sleep 6
 say "frozen holder's FAIR before $before, after $(fair); offer left: $(offers)"
 refused 'Error(Contract, #8)' "lifting before the window ends" call other release_expired --case_id "$ID"
+tx "holder appeals before there is an order" call holder appeal --case_id "$ID" --appeal "$(h 'appeal 1')"
+refused 'Error(Contract, #14)' "upholding a freeze that has no order" call reviewer decide --case_id "$ID" --upheld true --decision "$(h 'decision 1')"
 say "waiting $WINDOW s for the unconfirmed freeze to expire"; sleep $((WINDOW + 10))
 refused 'Error(Contract, #7)' "confirming after the window" call two confirm --officer "$TWO" --case_id "$ID" --order "$(h o)" --court false
 tx "anyone lifts the expired freeze" call other release_expired --case_id "$ID"

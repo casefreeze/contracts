@@ -54,6 +54,9 @@ check "a won appeal stops a new freeze" cases.rs 'panic_with_error!(e, Error::Cl
 check "one officer cannot protect a holder" cases.rs '&& case.order.is_some();' ';'
 check "a silent reviewer is waited for only so long" lib.rs 'panic_with_error!(e, Error::AnswerNotLate);' ''
 check "a late answer cannot uphold a freeze" lib.rs 'panic_with_error!(e, Error::AnswerTooLate);' ''
-check "a court order does not wait for the reviewer" cases.rs '!case.court && case.appeal.is_some()' 'case.appeal.is_some()'
+check "a court order does not wait for the reviewer" cases.rs '|| case.court {' '{'
+check "a freeze with no order is never overdue" cases.rs 'if case.order.is_none() || case.court {' 'if case.court {'
+check "the reviewer's time starts with the order" cases.rs 'case.appealed_at.max(case.ordered_at)' 'case.appealed_at'
+check "nothing is upheld before there is an order" lib.rs 'if upheld && case.order.is_none() {' 'if false {'
 
 exit $missed

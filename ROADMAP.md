@@ -33,6 +33,9 @@ The kit and record repositories have their own.
       only a court order until the cooldown has passed (unit tests and testnet, 27 December 2026)
 - [x] 1.14 The reviewer has a time to answer an appeal; after it anyone can release the holder, court orders excepted
       (unit tests and testnet, 27 December 2026)
+- [x] 1.15 The reviewer cannot uphold a freeze before there is an order, and their time starts once there is both.
+      A holder who appealed early could have that one appeal refused before seeing any order (unit tests,
+      27 December 2026)
 
 ## Phase 4: Show and check
 

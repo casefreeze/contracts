@@ -22,7 +22,7 @@ pub enum Error {
     AlreadyDecided = 12,
     /// One officer froze this holder too recently to do it again alone.
     TooSoon = 13,
-    /// Tokens can only be taken back on a case that has an order.
+    /// The case has no order yet: nothing can be taken back and the reviewer cannot uphold it.
     NoOrder = 14,
     /// The holder still has time to object.
     NoticeRunning = 15,

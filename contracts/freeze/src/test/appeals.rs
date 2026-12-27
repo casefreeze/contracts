@@ -196,3 +196,41 @@ fn one_officer_cannot_protect_a_holder() {
     w.freeze_with_order(false);
     assert!(!w.can_send());
 }
+
+#[test]
+fn the_reviewer_cannot_uphold_a_freeze_before_there_is_an_order() {
+    let w = world();
+    let case = w.freeze();
+    w.appeal(case);
+    refused(
+        w.rules.try_decide(&case, &true, &hash(&w.env, 4)),
+        Error::NoOrder,
+    );
+    w.rules.confirm(&w.two, &case, &hash(&w.env, 2), &false);
+    w.answer(case, true);
+}
+
+#[test]
+fn the_reviewer_can_lift_a_freeze_that_has_no_order() {
+    let w = world();
+    let case = w.freeze();
+    w.appeal(case);
+    w.answer(case, false);
+    assert_eq!(w.rules.case(&case).ending, Ending::AppealAccepted);
+    assert!(w.can_send());
+}
+
+#[test]
+fn the_reviewers_time_starts_once_there_is_an_order() {
+    let w = world();
+    let case = w.freeze();
+    w.appeal(case);
+    w.wait(ANSWER); // the reviewer's whole time, still inside the emergency window
+    refused(w.rules.try_release_unanswered(&case), Error::AnswerNotLate);
+    w.rules.confirm(&w.two, &case, &hash(&w.env, 2), &false);
+    w.wait(ANSWER - 1);
+    refused(w.rules.try_release_unanswered(&case), Error::AnswerNotLate);
+    w.wait(1);
+    w.rules.release_unanswered(&case);
+    assert!(w.can_send());
+}

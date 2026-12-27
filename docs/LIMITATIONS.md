@@ -24,6 +24,10 @@
 - A case is kept 90 days from its last renewal. After that it is archived (it can be restored, it is not lost), and
   nothing renews it automatically yet.
 - A holder can appeal at any time while the case is open. There is no deadline for that, only for the answer.
+  There is one appeal for each case, so a holder who appeals before the order is attached cannot add to it after.
+- **An officer or reviewer who is also the holder is not stopped.** An officer can withdraw their own freeze while
+  it has no order, and a reviewer can answer their own appeal. Give these roles to addresses that hold none of the
+  token.
 - **With only two officers, one lost key is enough to get stuck.** Changing officers takes two of them. With three
   or more, one can be replaced.
 - **Adding an officer needs the kit.** The Stellar CLI cannot sign for somebody inside a list. The kit's

@@ -10,8 +10,9 @@
 //!   Two officers with an order always can.
 //! * The holder can appeal once per case. A reviewer who rejects the freeze releases it, except on
 //!   a court order, which only two officers can release.
-//! * The reviewer has `answer_time` seconds. After that anyone can release the holder with
-//!   `release_unanswered`, except on a court order.
+//! * The reviewer can uphold a freeze only once it has an order.
+//! * The reviewer has `answer_time` seconds from when there is both an appeal and an order. After
+//!   that anyone can release the holder with `release_unanswered`, except on a court order.
 //! * When the reviewer accepts an appeal, or a freeze with an order ends while the appeal has no
 //!   answer, only a court order can freeze that holder again until `cooldown` seconds have passed.
 //! * A holder has at most one open case that is not from a court, and stays frozen while any of
@@ -298,7 +299,7 @@ impl CaseFreeze {
     }
 
     /// The reviewer answers an appeal. `upheld` means the freeze was right, which the reviewer can
-    /// say only in time.
+    /// say only once there is an order to judge, and only in time.
     pub fn decide(e: &Env, case_id: u64, upheld: bool, decision: BytesN<32>) {
         cases::config(e).reviewer.require_auth();
         let mut case = cases::get_open(e, case_id);
@@ -307,6 +308,9 @@ impl CaseFreeze {
         }
         if case.decision.is_some() {
             panic_with_error!(e, Error::AlreadyDecided);
+        }
+        if upheld && case.order.is_none() {
+            panic_with_error!(e, Error::NoOrder);
         }
         if upheld && cases::answer_late(e, &case) {
             panic_with_error!(e, Error::AnswerTooLate);

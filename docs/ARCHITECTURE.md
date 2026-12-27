@@ -82,9 +82,14 @@ reads that log and carries what it found from one reading to the next.
 
 ## The reviewer has a time limit
 
-`answer_time` seconds after an appeal, if there is no answer and the order is not from a court, anyone can call
-`release_unanswered`. From then on the reviewer can still accept the appeal, but can no longer uphold the freeze, and
-an officer cannot apply it again. An unanswered appeal keeps blocking a clawback until the case is closed.
+The reviewer can uphold a freeze only once it has an order. A holder can appeal as soon as they are frozen, but
+there is nothing to judge until the order is there, and each case has one appeal. The reviewer can accept it at any
+time.
+
+`answer_time` seconds after there is both an appeal and an order, if there is no answer and the order is not from a
+court, anyone can call `release_unanswered`. From then on the reviewer can still accept the appeal, but can no longer
+uphold the freeze, and an officer cannot apply it again. An unanswered appeal keeps blocking a clawback until the case
+is closed.
 
 ## Changing officers
 

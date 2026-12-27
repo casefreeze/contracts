@@ -1,13 +1,13 @@
-wasm: 19478 bytes
-issuer: GAM2CKOLXUCP2CN6R5YPPMP3QKL3FRQCFFYUXOZNGXBI5TRDIEE2O2BT
-holder: GCFBARPQABDCVZTNIN4TQWJ5IHYQ4VML74CMDMUFEOTRLMOVT5VMHCJM
+wasm: 19602 bytes
+issuer: GBT6XGYUIHIXHAHU7A4HAWFZO4XFNQQTOAPISUSO3MGBYR6PSK62MXDZ
+holder: GDS5426IFDGKUKFSKSTT4TF7U532OR2FHF7RWEE2DS4RKDP6MF5M2RPZ
 ok      issuer can revoke and claw back
 ok      holder trusts FAIR
 ok      other trusts FAIR
 ok      holder receives 1000 units
 ok      holder offers 100 FAIR for XLM
-asset contract: CDII76PIONW5TZC7XNNDS3MREMON7GBTA3OXAQ74JMLJ4RMOFJMVFBUO
-rules contract: CCNXJBCHUQ5Q6R6RMDVEZ3BMURX46Q5OK6LGF6UCHAZHYIL3BYLTD4Q2
+asset contract: CDI2NPEWSSBV4LORTVF25C6XDCOUEDLYKNPLANL6TARCL7R5LHCHZGYF
+rules contract: CD5ERAQWZEAG5KGO5HF7VXKR6J52GINUSMBPGB2FFLGGBQ6H2LH2BCVV
 ok      asset admin handed to the rules contract
 --- one officer, emergency
 ok      holder can send before any freeze
@@ -17,6 +17,8 @@ refused frozen holder sending -> SrcNotAuthorized
 FINDING buying from the frozen holder's old offer was accepted
 frozen holder's FAIR before 999.0000000, after 989.0000000; offer left: ['90.0000000']
 refused lifting before the window ends -> Error(Contract, #8)
+ok      holder appeals before there is an order
+refused upholding a freeze that has no order -> Error(Contract, #14)
 waiting 90 s for the unconfirmed freeze to expire
 refused confirming after the window -> Error(Contract, #7)
 ok      anyone lifts the expired freeze
@@ -41,7 +43,7 @@ ok      two officers release it
 ok      case 3 is recorded as released by two officers
 ok      holder can send again
 --- full revoke by the issuer
-waiting 140 s until the won appeal no longer protects the holder
+waiting 135 s until the won appeal no longer protects the holder
 ok      two officers freeze with an order: case 4
 refused opening a second case beside it -> Error(Contract, #20)
 offers while frozen by the rules: ['90.0000000']
@@ -85,7 +87,7 @@ bypassed after: true
 cases recorded: 7
 --- officer two loses the key while a case is open
 refused leaving only one officer -> Error(Contract, #1)
-refused adding someone who has not signed -> Missing signing key for account GACBCVGCEOMSCEMV3RBXLDVEJWY3WGN2HHAKYQD2U5V3Q5S3AD5LBK22
+refused adding someone who has not signed -> Missing signing key for account GBTRHI62WRRS3MIUU3SV5YRZ6UR7A6R2VO6CGXLLLRBMVGCE2ET4S235
 ok      the other two and the reviewer remove officer two
 refused officer two acting after that -> Error(Contract, #2)
 --- handing the admin role back
