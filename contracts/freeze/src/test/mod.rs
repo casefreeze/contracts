@@ -6,10 +6,8 @@ mod handback;
 mod limits;
 mod records;
 mod refreeze;
-mod rotate;
 mod rules;
 mod signatures;
-mod take;
 mod wallets;
 
 use super::*;
@@ -21,7 +19,6 @@ use soroban_sdk::{
 
 pub const WINDOW: u64 = 1000;
 pub const COOLDOWN: u64 = 5000;
-pub const NOTICE: u64 = 300;
 pub const ANSWER: u64 = 700;
 
 pub struct World {
@@ -46,7 +43,6 @@ pub fn world() -> World {
     let issuer = Address::generate(&env);
     let sac = env.register_stellar_asset_contract_v2(issuer);
     sac.issuer().set_flag(IssuerFlags::RevocableFlag);
-    sac.issuer().set_flag(IssuerFlags::ClawbackEnabledFlag);
     let token = sac.address();
     let (one, two, reviewer) = (
         Address::generate(&env),
@@ -62,7 +58,6 @@ pub fn world() -> World {
             reviewer.clone(),
             WINDOW,
             COOLDOWN,
-            NOTICE,
             ANSWER,
         ),
     );

@@ -19,16 +19,13 @@
 //!   their cases is open.
 //! * A holder who re-creates an empty trustline is allowed again. An officer can `refreeze`.
 //! * The admin role goes back only when two officers and the reviewer sign and no case is open.
-//! * Officers are replaced only when two of them, the reviewer and everyone who joins sign.
+//! * The officers, the reviewer and the time limits never change. To change them, take the admin role
+//!   back and set up a new contract.
 //! * Each change keeps a case stored for 90 days. Anyone can renew it with `keep_alive`.
-//! * Two officers can take tokens back only on a case with an order, only after the notice period,
-//!   and not while an appeal is unanswered unless the order is from a court.
+//! * There is no way to take a holder's tokens through this contract.
 //!
 //! Only fingerprints (hashes) of reasons, orders and appeals are stored, never their text.
 #![no_std]
-// The constructor takes the whole setup at once, so that a contract is never half configured. The allow has to
-// cover the crate, because the contract macros copy the list of arguments.
-#![allow(clippy::too_many_arguments)]
 
 mod cases;
 mod types;
@@ -38,7 +35,7 @@ pub use types::{Case, Config, Ending, Error};
 use soroban_sdk::{
     contract, contractimpl, panic_with_error, token::StellarAssetClient, Address, BytesN, Env, Vec,
 };
-use types::{Appealed, Confirmed, Decided, HandedBack, Key, OfficersChanged, Refrozen, Taken};
+use types::{Appealed, Confirmed, Decided, HandedBack, Key, Refrozen};
 
 #[contract]
 pub struct CaseFreeze;
@@ -52,11 +49,10 @@ impl CaseFreeze {
         reviewer: Address,
         emergency_window: u64,
         cooldown: u64,
-        notice: u64,
         answer_time: u64,
     ) {
         cases::check_people(e, &officers, &reviewer);
-        if emergency_window == 0 || cooldown == 0 || notice == 0 || answer_time == 0 {
+        if emergency_window == 0 || cooldown == 0 || answer_time == 0 {
             panic_with_error!(e, Error::BadSetup);
         }
         let config = Config {
@@ -65,7 +61,6 @@ impl CaseFreeze {
             reviewer,
             emergency_window,
             cooldown,
-            notice,
             answer_time,
         };
         e.storage().instance().set(&Key::Config, &config);
@@ -96,7 +91,6 @@ impl CaseFreeze {
                 order: None,
                 court: false,
                 ordered_at: 0,
-                taken: 0,
                 expires_at,
                 appeal: None,
                 decision: None,
@@ -130,7 +124,6 @@ impl CaseFreeze {
                 order: Some(order.clone()),
                 court,
                 ordered_at: e.ledger().timestamp(),
-                taken: 0,
                 expires_at: 0,
                 appeal: None,
                 decision: None,
@@ -215,36 +208,6 @@ impl CaseFreeze {
         cases::close(e, case_id, case, Ending::Released);
     }
 
-    /// Two officers take tokens back under an ordered case. The case stays open.
-    pub fn clawback(e: &Env, officer: Address, second: Address, case_id: u64, amount: i128) {
-        let config = cases::two_officers(e, &officer, &second);
-        let mut case = cases::get_open(e, case_id);
-        if case.order.is_none() {
-            panic_with_error!(e, Error::NoOrder);
-        }
-        if e.ledger().timestamp() < case.ordered_at + config.notice {
-            panic_with_error!(e, Error::NoticeRunning);
-        }
-        if !case.court && case.appeal.is_some() && case.decision.is_none() {
-            panic_with_error!(e, Error::AppealPending);
-        }
-        if amount <= 0 {
-            panic_with_error!(e, Error::BadAmount);
-        }
-        let token = StellarAssetClient::new(e, &config.token);
-        if token.try_clawback(&case.holder, &amount).is_err() {
-            panic_with_error!(e, Error::TokenRefused);
-        }
-        case.taken += amount;
-        cases::save(e, case_id, &case);
-        Taken {
-            holder: case.holder,
-            case_id,
-            amount,
-        }
-        .publish(e);
-    }
-
     /// One officer applies an open case's freeze again, for example after the holder deleted the
     /// trustline and added it back.
     pub fn refreeze(e: &Env, officer: Address, case_id: u64) {
@@ -270,20 +233,6 @@ impl CaseFreeze {
         }
         StellarAssetClient::new(e, &config.token).set_admin(&new_admin);
         HandedBack { new_admin }.publish(e);
-    }
-
-    /// Replaces the list of officers, for example when one leaves or loses a key. Open cases carry
-    /// on under the new list. Everyone who joins signs too, which proves that their key works.
-    pub fn rotate_officers(e: &Env, officer: Address, second: Address, officers: Vec<Address>) {
-        let mut config = cases::two_officers(e, &officer, &second);
-        config.reviewer.require_auth();
-        cases::check_people(e, &officers, &config.reviewer);
-        for joining in officers.iter().filter(|o| !config.officers.contains(o)) {
-            joining.require_auth();
-        }
-        config.officers = officers.clone();
-        e.storage().instance().set(&Key::Config, &config);
-        OfficersChanged { officers }.publish(e);
     }
 
     pub fn appeal(e: &Env, case_id: u64, appeal: BytesN<32>) {
@@ -329,7 +278,7 @@ impl CaseFreeze {
         }
     }
 
-    /// Who may act, on which token, and the time limits. Only the officers can change later.
+    /// Who may act, on which token, and the time limits. None of it ever changes.
     pub fn config(e: &Env) -> Config {
         cases::config(e)
     }

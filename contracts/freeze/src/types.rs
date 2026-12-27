@@ -3,6 +3,7 @@ use soroban_sdk::{contracterror, contractevent, contracttype, Address, BytesN, V
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 #[repr(u32)]
+/// Numbers 15 to 18 were used on testnet by calls that are gone, and are not used again.
 pub enum Error {
     /// Fewer than two officers, somebody listed twice, a reviewer who is an officer, or a time
     /// limit of zero.
@@ -22,16 +23,8 @@ pub enum Error {
     AlreadyDecided = 12,
     /// One officer froze this holder too recently to do it again alone.
     TooSoon = 13,
-    /// The case has no order yet: nothing can be taken back and the reviewer cannot uphold it.
+    /// The case has no order yet, so the reviewer cannot uphold it.
     NoOrder = 14,
-    /// The holder still has time to object.
-    NoticeRunning = 15,
-    /// The holder's appeal has no answer yet.
-    AppealPending = 16,
-    /// The token contract refused: not enough to take (open offers hold some), or clawback was
-    /// not enabled for this holder.
-    TokenRefused = 17,
-    BadAmount = 18,
     /// The admin role cannot be handed back while anyone is under a case.
     CasesOpen = 19,
     /// The holder already has an open case that is not from a court.
@@ -53,8 +46,6 @@ pub struct Config {
     pub reviewer: Address,
     pub emergency_window: u64,
     pub cooldown: u64,
-    /// Seconds after an order before any tokens can be taken back.
-    pub notice: u64,
     /// Seconds the reviewer has to answer an appeal.
     pub answer_time: u64,
 }
@@ -89,8 +80,6 @@ pub struct Case {
     pub court: bool,
     /// When the order was attached. Zero while the case has none.
     pub ordered_at: u64,
-    /// Total taken back under this case.
-    pub taken: i128,
     /// Zero once the case has an order.
     pub expires_at: u64,
     pub appeal: Option<BytesN<32>>,
@@ -160,23 +149,9 @@ pub struct Decided {
 }
 
 #[contractevent]
-pub struct Taken {
-    #[topic]
-    pub holder: Address,
-    pub case_id: u64,
-    pub amount: i128,
-}
-
-#[contractevent]
 pub struct HandedBack {
     #[topic]
     pub new_admin: Address,
-}
-
-#[contractevent]
-pub struct OfficersChanged {
-    /// Everyone who is an officer from now on.
-    pub officers: Vec<Address>,
 }
 
 #[contractevent]

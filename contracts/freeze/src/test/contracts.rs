@@ -49,13 +49,3 @@ fn a_contract_appeals_through_its_own_code() {
     w.rules.decide(&case, &false, &hash(&w.env, 4));
     assert!(sends(&w));
 }
-
-#[test]
-fn tokens_can_be_taken_back_from_a_contract() {
-    let w = held();
-    let case = w.freeze_with_order(false);
-    w.wait(NOTICE);
-    w.rules.clawback(&w.one, &w.two, &case, &40);
-    assert_eq!(w.token.balance(&w.holder), 60);
-    assert!(!sends(&w));
-}

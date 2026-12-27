@@ -18,9 +18,10 @@ The kit and record repositories have their own.
 - [x] 1.1 One officer cannot repeat a freeze to get around the time limit
 - [x] 1.2 Two-officer release and a refused appeal run on testnet
 - [x] 1.3 Removing and re-adding the trustline: a case can still close; `refreeze` applies it again
-- [x] 1.4 Clawback while offers are open: tokens on sale cannot be taken until a full revoke (testnet)
-- [x] 1.5 Clawback under an ordered case, after a notice period
-- [x] 1.6 Admin role can be handed back; officers can be replaced (26 December 2026)
+- [x] 1.4, 1.5 Taking tokens back under an ordered case: built, and **taken out on 27 December 2026**. CaseFreeze is
+      about freezing fairly. Taking tokens is a larger power that cannot be undone, and the rules do not need it
+- [x] 1.6 Admin role can be handed back (26 December 2026). Replacing officers inside a contract was built too, and
+      **taken out on 27 December 2026**: handing back and setting up a new contract does the same, with less to trust
 - [~] 1.12 Replace a reviewer who lost the key or left: a spare key on the reviewer's account covers a lost key or a
       handover (26 December 2026). Replacing a reviewer who will not act is not built
 - [x] 1.7 Keep case storage alive (90 days from a change; anyone can renew)

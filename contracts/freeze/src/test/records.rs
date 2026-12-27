@@ -63,10 +63,9 @@ fn anyone_can_read_the_setup() {
     assert_eq!(config.officers, vec![&w.env, w.one.clone(), w.two.clone()]);
     assert_eq!(config.reviewer, w.reviewer);
     assert_eq!(
-        (config.emergency_window, config.cooldown, config.notice),
-        (WINDOW, COOLDOWN, NOTICE)
+        (config.emergency_window, config.cooldown, config.answer_time),
+        (WINDOW, COOLDOWN, ANSWER)
     );
-    assert_eq!(config.answer_time, ANSWER);
 }
 
 #[test]
