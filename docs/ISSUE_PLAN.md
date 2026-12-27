@@ -1,7 +1,7 @@
 # Planned issues
 
-**None of these are created yet.** Each is small and does not wait for another in the list. The design work in
-Phase 1 (roadmap 1.5, 1.6, 1.8) is the maintainer's. Before issues open in a phase, the maintainer adds the
+**None of these are created yet.** Each is small and does not wait for another in the list. Changes to
+the case rules themselves are the maintainer's. Before issues open in a phase, the maintainer adds the
 empty modules they need.
 
 ## Phase 0 (no issues: maintainer setup)

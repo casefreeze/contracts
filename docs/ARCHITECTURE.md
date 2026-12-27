@@ -57,7 +57,7 @@ reads that log and carries what it found from one reading to the next.
 | `decide` | the reviewer | built |
 | `release_unanswered` | nobody, once the reviewer's time has passed | built |
 | `keep_alive` | anyone | built |
-| `config`, `case`, `case_count` | nobody, read only | built |
+| `config`, `case`, `case_count`, `open_cases`, `bypassed` | nobody, read only | built |
 | `refreeze` | one officer, open case only | built |
 | `hand_back` | two officers and the reviewer, no case open | built |
 
@@ -117,7 +117,7 @@ that leave cannot be called back, while a removed offer can be placed again.
 | Risk | Plan |
 |---|---|
 | Issuer uses its own key | the record shows it, from the network's log; a setup where the issuer account needs two officers is not built |
-| Only step 1 of a freeze is sent | `watch` reports it as incomplete; the record does not yet |
+| Only step 1 of a freeze is sent | `watch` and the record both say the freeze is not complete |
 | Case storage expires and is archived | kept 90 days from a change; anyone can renew with `keep_alive` |
 | Holder with zero balance removes and re-adds the token | happens on testnet; reported as a bypass, `refreeze` |
 | Release fails because the trustline is gone | happened on testnet; the case now closes |
