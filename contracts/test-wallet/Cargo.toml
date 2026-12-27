@@ -1,0 +1,26 @@
+# A smart wallet, for tests only: a contract that approves what its owner's key signed, as a passkey
+# wallet does with a passkey. It has no limits, no recovery and no upgrade, and is never for real use.
+[package]
+name = "test-wallet"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = "=28.0.0"
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
+
+[workspace]

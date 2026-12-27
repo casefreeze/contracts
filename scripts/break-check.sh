@@ -4,7 +4,7 @@ export PATH=$HOME/.cargo/bin:$HOME/.local/bin:$PATH
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$HOME/casefreeze-target}
 SRC=$(cd "$(dirname "$0")/../contracts/freeze" && pwd)
 D=$(mktemp -d); mkdir "$D/freeze"; cp -r "$SRC"/{Cargo.toml,Cargo.lock,src} "$D/freeze/"
-cp -r "$SRC/../test-holder" "$D/"; cd "$D/freeze" || exit 1 # the tests use the small wallet next door
+cp -r "$SRC"/../{test-holder,test-wallet} "$D/"; cd "$D/freeze" || exit 1 # the tests use the two contracts next door
 # The broken copy builds in the same target folder as the real code, and cargo would think that build
 # newer than the sources. Remove it on the way out, or the next test run uses the broken code.
 trap 'cargo clean -q -p casefreeze; rm -rf "$D"' EXIT

@@ -10,6 +10,7 @@ mod rotate;
 mod rules;
 mod signatures;
 mod take;
+mod wallets;
 
 use super::*;
 use soroban_sdk::{

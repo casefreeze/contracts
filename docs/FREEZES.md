@@ -60,8 +60,9 @@ When the freeze was lifted, the holder could send again. **The removed offer did
 ## Holders that are contracts
 
 A contract that holds the token, such as a shared vault, is frozen both ways: it cannot send or receive, and whatever
-it holds for other people is frozen with it. We tested this with a plain test contract, not with a passkey smart
-wallet. Liquidity pools were not tested at all.
+it holds for other people is frozen with it. A smart wallet that checks its owner's signature can still sign an
+appeal under CaseFreeze, because the freeze is on the tokens and not on the wallet. We tested this with two small test
+contracts, not with a wallet people use. Liquidity pools were not tested at all.
 
 ## What CaseFreeze adds, and what it cannot
 

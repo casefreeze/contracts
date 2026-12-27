@@ -266,8 +266,10 @@ dependencies = [
 name = "casefreeze"
 version = "0.0.1"
 dependencies = [
+ "ed25519-dalek",
  "soroban-sdk",
  "test-holder",
+ "test-wallet",
 ]
 
 [[package]]
@@ -1858,6 +1860,13 @@ dependencies = [
 
 [[package]]
 name = "test-holder"
+version = "0.0.1"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
+name = "test-wallet"
 version = "0.0.1"
 dependencies = [
  "soroban-sdk",

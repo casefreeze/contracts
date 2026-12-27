@@ -43,10 +43,13 @@
   own freeze with it. The contract sees keys, not people.
 - Tested only in unit tests, not on testnet: one officer withdrawing, several cases at once, an appeal under a court order not delaying a clawback.
 - **A holder that is a contract** (a smart wallet, a vault) is frozen both ways: it cannot send or receive. Whatever
-  it holds for other people is frozen with it. It can appeal only if its own code can call `appeal`; one that cannot
-  has no appeal at all.
-- Contract holders were tested with a plain test contract (unit tests, and testnet on 26 December 2026), **not with a
-  passkey smart wallet**.
+  it holds for other people is frozen with it.
+- **Whether a contract can appeal depends on how it approves calls.** A smart wallet that checks its owner's signature
+  itself can appeal with that signature: the freeze is on the tokens, not on the wallet. A wallet that limits which
+  contracts its key may call would have to allow this one (not tested). A contract with no signer, such as a simple
+  vault, can appeal only if its own code calls `appeal`; one that cannot has no appeal at all.
+- Contract holders were tested with two small test contracts (unit tests, and testnet on 26 and 27 December 2026),
+  **not with a passkey wallet or any wallet people use**.
 - Not tested at all: liquidity pools.
 - A deleted trustline is checked on testnet only; the unit tests cannot reproduce it.
 - Not audited.

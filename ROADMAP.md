@@ -27,7 +27,8 @@ The kit and record repositories have their own.
 - [x] 1.8 Case dates, how it ended, and a count so every case can be read
 - [x] 1.9 The reviewer cannot release a court order
 - [~] 1.10 Test contract accounts and liquidity pool holders: a holder that is a contract, in unit tests and on testnet
-      (26 December 2026). A passkey smart wallet and liquidity pools are not tested
+      (26 December 2026). A smart wallet, signed for by its owner, can appeal (27 December 2026, a test wallet). A
+      passkey wallet and liquidity pools are not tested
 - [x] 1.11 Anyone can read the setup with `config`, for the kit and the record
 - [x] 1.13 A won appeal cannot be undone by opening another case: one open case that is not from a court, and then
       only a court order until the cooldown has passed (unit tests and testnet, 27 December 2026)
