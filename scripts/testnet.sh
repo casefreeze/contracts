@@ -11,8 +11,7 @@ say() { echo "$*" | tee -a "$LOG"; }
 die() { say "STOPPED: $*"; exit 1; }
 WINDOW=90
 COOLDOWN=180
-NOTICE=60
-ANSWER=150 # longer than the notice, so the reviewer can still answer after waiting it out
+ANSWER=100
 U=10000000 # stroops in one unit
 
 stellar contract build >/tmp/cf-build.log 2>&1 || { tail -20 /tmp/cf-build.log; die build; }
@@ -45,7 +44,7 @@ refused() {
   say "refused $l -> $want"
 }
 
-tx "issuer can revoke and claw back" stellar tx new set-options --source "$RUN-issuer" --set-revocable --set-clawback-enabled
+tx "issuer can freeze holders" stellar tx new set-options --source "$RUN-issuer" --set-revocable
 tx "holder trusts FAIR" stellar tx new change-trust --source "$RUN-holder" --line "$ASSET"
 tx "other trusts FAIR" stellar tx new change-trust --source "$RUN-other" --line "$ASSET"
 tx "holder receives 1000 units" stellar tx new payment --source "$RUN-issuer" --destination "$HOLDER" --asset "$ASSET" --amount $((1000*U))
@@ -54,7 +53,12 @@ tx "holder offers 100 FAIR for XLM" stellar tx new manage-sell-offer --source "$
 
 SAC=$(stellar contract asset deploy --asset "$ASSET" --source "$RUN-issuer" 2>/tmp/$RUN-sac.log) || { cat /tmp/$RUN-sac.log; die "asset contract"; }
 say "asset contract: $SAC"
-RULES=$(stellar contract deploy --wasm "$WASM" --source "$RUN-issuer" -- --token "$SAC" --officers "[\"$ONE\",\"$TWO\",\"$THREE\"]" --reviewer "$REVIEWER" --emergency_window $WINDOW --cooldown $COOLDOWN --notice $NOTICE --answer_time $ANSWER 2>/tmp/$RUN-rules.log) || { cat /tmp/$RUN-rules.log; die "rules contract"; }
+# deploy_rules <officer...>: a rules contract with these officers, its address in RULES.
+deploy_rules() {
+  local officers; officers=$(printf ',"%s"' "$@")
+  RULES=$(stellar contract deploy --wasm "$WASM" --source "$RUN-issuer" -- --token "$SAC" --officers "[${officers:1}]" --reviewer "$REVIEWER" --emergency_window $WINDOW --cooldown $COOLDOWN --answer_time $ANSWER 2>/tmp/$RUN-rules.log) || { cat /tmp/$RUN-rules.log; die "rules contract"; }
+}
+deploy_rules "$ONE" "$TWO" "$THREE"
 say "rules contract: $RULES"
 tx "asset admin handed to the rules contract" stellar contract invoke --id "$SAC" --source "$RUN-issuer" -- set_admin --new_admin "$RULES"
 
@@ -132,32 +136,18 @@ say "offers while frozen by the rules: $(offers)"
 tx "issuer also fully revokes" flags --clear-authorize-to-maintain-liabilities
 sleep 6
 say "offers after the full revoke: $(offers); FAIR still held: $(fair)"
+tx "holder appeals" call holder appeal --case_id "$ID" --appeal "$(h 'appeal 4')"
+tx "reviewer refuses the appeal" call reviewer decide --case_id "$ID" --upheld true --decision "$(h 'decision 4')"
+refused 'SrcNotAuthorized' "holder sending after losing the appeal" pay
 tx "two officers release after a full revoke" two_release "$ID"
 tx "holder can send again" pay
-
-say "--- taking tokens back"
-take() { call one clawback --officer "$ONE" --second "$RUN-two" --case_id "$ID" --amount "$1"; }
-balance() { stellar contract invoke --id "$SAC" --source "$RUN-other" --send=no -- balance --id "$HOLDER" 2>/dev/null | tr -d '"'; }
-tx "holder offers 50 FAIR for XLM" stellar tx new manage-sell-offer --source "$RUN-holder" --selling "$ASSET" --buying native --amount $((50*U)) --price 1:1
-open "two officers freeze with an order" ordered "reason 6" false
-refused 'Error(Contract, #15)' "taking before the notice period ends" take $((10*U))
-tx "holder appeals" call holder appeal --case_id "$ID" --appeal "$(h 'appeal 6')"
-say "waiting $NOTICE s for the notice period"; sleep $((NOTICE + 10))
-refused 'Error(Contract, #16)' "taking while the appeal has no answer" take $((10*U))
-tx "reviewer refuses the appeal" call reviewer decide --case_id "$ID" --upheld true --decision "$(h 'decision 6')"
-tx "two officers take 10 units" take $((10*U))
-REST=$(balance)
-say "balance: $REST stroops, open offers: $(offers)"
-refused 'Error(Contract, #17)' "taking everything while some is on sale" take "$REST"
-tx "issuer fully revokes, removing the offer" flags --clear-authorize-to-maintain-liabilities
-tx "two officers take the rest" take "$REST"
-say "balance after: $(balance) stroops"
-tx "two officers release" two_release "$ID"
 
 say "--- a frozen holder deletes the trustline"
 trust() { stellar tx new change-trust --source "$RUN-holder" --line "$ASSET" "$@"; }
 # bypassed_is <true|false> <label>
 bypassed_is() { out=$(read_ bypassed --holder "$HOLDER"); [ "$out" = "$1" ] || die "$2: bypassed is '$out'"; say "ok      $2 (bypassed: $out)"; }
+balance() { stellar contract invoke --id "$SAC" --source "$RUN-other" --send=no -- balance --id "$HOLDER" 2>/dev/null | tr -d '"'; }
+tx "holder sends everything away" stellar tx new payment --source "$RUN-holder" --destination "$OTHER" --asset "$ASSET" --amount "$(balance)"
 open "two officers freeze with an order" ordered "reason 7" false
 tx "holder deletes the empty trustline" trust --limit 0
 bypassed_is false "no trustline, nothing to use"
@@ -180,20 +170,11 @@ tx "issuer unfreezes with its own key, going around the rules" flags --set-autho
 say "bypassed after: $(read_ bypassed --holder "$HOLDER")"
 say "cases recorded: $(read_ case_count)"
 
-say "--- officer two loses the key while a case is open"
-# change <the whole new list>. The reviewer sends it. The CLI cannot sign for people inside a list, so a joining
-# officer's signature is only shown to be missing here.
-change() { call reviewer rotate_officers --officer "$RUN-one" --second "$RUN-three" --officers "$1"; }
-refused 'Error(Contract, #1)' "leaving only one officer" change "[\"$ONE\"]"
-refused "Missing signing key for account $OTHER" "adding someone who has not signed" change "[\"$ONE\",\"$THREE\",\"$OTHER\"]"
-tx "the other two and the reviewer remove officer two" change "[\"$ONE\",\"$THREE\"]"
-read_ config | grep -qF "\"officers\":[\"$ONE\",\"$THREE\"]" || die "the list of officers did not change"
-refused 'Error(Contract, #2)' "officer two acting after that" two_release "$ID"
-
+say "--- officer two loses the key: from here only one and three sign"
 say "--- handing the admin role back"
 hand() { call reviewer hand_back --officer "$RUN-one" --second "$RUN-three" --new_admin "$ISSUER"; }
 refused 'Error(Contract, #19)' "handing back while a case is open" hand
-tx "the officers who are left release the last case" call one release --officer "$ONE" --second "$RUN-three" --case_id "$ID"
+tx "the two officers who are left release the case" call one release --officer "$ONE" --second "$RUN-three" --case_id "$ID"
 
 say "--- the reviewer does not answer"
 tx "holder receives 100 units again" stellar tx new payment --source "$RUN-issuer" --destination "$HOLDER" --asset "$ASSET" --amount $((100*U))
@@ -205,10 +186,24 @@ say "waiting $ANSWER s for the reviewer's time to pass"; sleep $((ANSWER + 10))
 refused 'Error(Contract, #22)' "the reviewer upholding too late" call reviewer decide --case_id "$ID" --upheld true --decision "$(h late)"
 tx "anyone releases the unanswered holder" call other release_unanswered --case_id "$ID"
 recorded "$ID" 5 "released because nobody answered"
+SILENT=$ID
 tx "holder can send again" pay
 refused 'Error(Contract, #21)' "freezing again straight away" silent "again"
 tx "two officers and the reviewer hand the role back" hand
 ADMIN=$(stellar contract invoke --id "$SAC" --source "$RUN-other" --send=no -- admin 2>/dev/null | tr -d '"')
 [ "$ADMIN" = "$ISSUER" ] || die "admin is $ADMIN, not the issuer"
 say "ok      the issuer is the admin again"
+
+say "--- new officers: a new contract, since the people in one never change"
+OLD=$RULES
+deploy_rules "$ONE" "$THREE" "$OTHER"
+say "rules contract: $RULES"
+tx "asset admin handed to the new contract" stellar contract invoke --id "$SAC" --source "$RUN-issuer" -- set_admin --new_admin "$RULES"
+open "the new officer freezes the holder" call other freeze --officer "$OTHER" --holder "$HOLDER" --reason "$(h 'reason 9')"
+refused 'SrcNotAuthorized' "frozen holder sending" pay
+refused 'Error(Contract, #2)' "officer two acting on the new contract" call two withdraw --officer "$TWO" --case_id "$ID"
+tx "the new officer withdraws it" call other withdraw --officer "$OTHER" --case_id "$ID"
+tx "holder can send again" pay
+RULES=$OLD
+recorded "$SILENT" 5 "released because nobody answered, still in the old contract"
 say "DONE"
