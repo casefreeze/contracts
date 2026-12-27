@@ -134,6 +134,9 @@ A frozen holder with no balance can also **delete the trustline and add it back*
 The contract lets an officer apply the case again, and reports the holder as going around it until then. See
 [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
+[What a freeze on Stellar does, and does not do](docs/FREEZES.md) gives the whole picture, for people who have never
+used CaseFreeze.
+
 ## Three repositories
 
 | Repository | What it is | State |
@@ -144,7 +147,7 @@ The contract lets an officer apply the case again, and reports the holder as goi
 
 ## Documents
 
-[Product](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) ·
+[What a freeze does](docs/FREEZES.md) · [Product](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) ·
 [Essentials](docs/ARCHITECTURE_ESSENTIALS.md) · [Structure](docs/project_structure.md) ·
 [Limitations](docs/LIMITATIONS.md) · [Roadmap](ROADMAP.md) · [Planned issues](docs/ISSUE_PLAN.md) ·
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
@@ -156,5 +159,6 @@ Needs Rust, the Stellar CLI and WSL or Linux.
 ```bash
 bash scripts/test.sh          # unit tests
 bash scripts/testnet.sh       # the whole story on testnet with throwaway keys
+bash scripts/freeze-facts.sh  # what a freeze stops and leaves alone, on testnet
 bash scripts/break-check.sh   # breaks the rules one at a time and expects the tests to notice each
 ```

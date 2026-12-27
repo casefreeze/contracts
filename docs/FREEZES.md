@@ -1,0 +1,82 @@
+# What a freeze on Stellar does, and does not do
+
+A company that issues a token on Stellar can stop one account from using that token. This page says what that means in
+practice, for issuers, holders, wallets and anyone checking on them.
+
+Each statement is marked by where it comes from: **tested** means we ran it on testnet, and **Stellar docs** means it
+is what Stellar documents and we have not tried it.
+
+## Who can freeze
+
+- Only the token's issuer, or a contract the issuer has handed that power to. The issuer needs its "revocable" setting
+  switched on ([Stellar docs](https://developers.stellar.org/docs/tokens/control-asset-access)).
+- An issuer that makes its settings permanent without that one can never switch it on (Stellar docs).
+- A freeze covers one token for one account. The holder's XLM still moved (tested), and XLM has no issuer to freeze it.
+
+## Two strengths of freeze
+
+Stellar has a lighter and a heavier one, and the difference matters.
+
+- **The token contract's freeze.** This is what a contract can do, including [CaseFreeze](../README.md). Stellar calls
+  the state it leaves "authorized to maintain liabilities".
+- **The full revoke.** Only the issuer's own key can do it.
+
+### After the token contract's freeze (tested)
+
+| Someone tries to | Result |
+|---|---|
+| Send the token, as the holder | refused |
+| Send the token to the holder, as another account or as the issuer | refused |
+| Offer the token for sale again | refused |
+| Put the token in a claimable balance | refused |
+| Delete the holder's line for the token while it has a balance | refused, as for any account |
+| Send XLM, as the holder | allowed |
+| **Buy from a sale the holder offered before the freeze** | **allowed: 10 tokens left the frozen account** |
+
+So this freeze is not complete by itself. Anything already offered for sale can still be bought.
+
+Stellar also documents that in this state a holder can cancel their offers and take their tokens out of a liquidity
+pool ([Stellar docs](https://developers.stellar.org/docs/tokens/control-asset-access)).
+
+### After the full revoke as well (tested)
+
+- The holder's open offer was removed.
+- The holder could not send the token.
+- The issuer could take tokens back from the frozen account.
+
+When the freeze was lifted, the holder could send again. **The removed offer did not come back.**
+
+## What a freeze does not do
+
+- **It does not take the tokens.** Taking them back is a separate act, called clawback. It only works on an account
+  that started holding the token after the issuer switched clawback on
+  ([Stellar docs](https://developers.stellar.org/docs/build/guides/transactions/clawbacks)).
+- **It does not end by itself.** It stays until the issuer, or the contract it handed the power to, lifts it.
+- **It does not say why.** The network records that it happened, not the reason, who else agreed, or how the holder can
+  object.
+- **It does not always stay.** A frozen holder with no balance could delete the token's line and add it back, and the
+  new one was not frozen (tested). An issuer that requires approval for new lines would likely close this (not tested).
+
+## Holders that are contracts
+
+A contract that holds the token, such as a shared vault, is frozen both ways: it cannot send or receive, and whatever
+it holds for other people is frozen with it. We tested this with a plain test contract, not with a passkey smart
+wallet. Liquidity pools were not tested at all.
+
+## What CaseFreeze adds, and what it cannot
+
+CaseFreeze puts the freeze power in a contract. A freeze then has a reason, needs a second officer to stay, lifts if
+nobody confirms it, can be appealed and has a public page. It does not change what a freeze can do on the network. The
+issuer's own key still works: an unfreeze made with it while a case is open shows on the record, but nothing stops it.
+CaseFreeze runs on testnet only and has not been audited. See [LIMITATIONS.md](LIMITATIONS.md).
+
+## Check it yourself
+
+```sh
+bash scripts/freeze-facts.sh
+```
+
+It makes throwaway testnet accounts and a test token, tries each row above and stops if any result differs. It needs
+the Stellar CLI, curl, python3, and Linux or WSL. Last run: 27 December 2026. The results for a deleted line and for
+contract holders come from [`scripts/testnet.sh`](../scripts/testnet.sh) and the kit's
+[`testnet-holder.sh`](https://github.com/casefreeze/kit/blob/main/scripts/testnet-holder.sh).
