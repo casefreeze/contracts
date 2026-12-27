@@ -24,10 +24,9 @@ The issuer hands the freeze power to a contract. From then on, a freeze made thr
 - **An appeal.** The holder files it, and a named reviewer answers it. The reviewer cannot uphold a freeze before
   there is an order, and from then has a set time, after which anyone can release the holder. A court order stays with
   the court. A holder who wins cannot simply be frozen again: for a set time that takes a court order.
-- **Taking tokens back** needs two officers, an order and a notice period, and waits for an unanswered appeal
-  unless the order is from a court.
 - **A way out.** The issuer gets the power back with two officers and the reviewer, once no case is open.
-- **Officers can change.** Two of them, the reviewer and everyone who joins sign. Open cases carry on.
+- **Nothing more than freezing.** The contract cannot take a holder's tokens. Its officers, reviewer and time limits
+  never change; to change them, the issuer takes the power back and sets up a new contract.
 - **A public record** of every case, and of what the issuer does around the rules with its own key: freezing with no
   case, letting a frozen account go, or taking tokens back.
 
@@ -55,13 +54,13 @@ run `go run ./cmd/casefreeze` from the kit folder. (The
 2026.) Each person has only their own keys. `C...` is the contract, `G...` an account and `N` the
 case number.
 
-**Once, before any freeze: the issuer sets the token up**, naming two or more officers, a reviewer for appeals and the
+**Once, before any freeze: the issuer sets the token up**, naming at least three officers, a reviewer for appeals and the
 time limits. `casefreeze.wasm` is this repository built with `stellar contract build`, and the issuer's key is in
 `CASEFREEZE_ISSUER_KEY`.
 
 ```sh
-casefreeze setup --asset DEMO --officers G...,G... --reviewer G... --wasm casefreeze.wasm \
-    --emergency-window 72h --cooldown 168h --notice 24h --answer-time 336h --yes
+casefreeze setup --asset DEMO --officers G...,G...,G... --reviewer G... --wasm casefreeze.wasm \
+    --emergency-window 72h --cooldown 168h --answer-time 336h --yes
 ```
 
 **1. Two officers freeze the holder.** They give a reason and attach an order. The documents stay with the issuer; only
@@ -101,7 +100,7 @@ the people holding the documents can read them. See
 ## Proven on testnet (27 December 2026)
 
 Contract:
-[`CD5ERAQW…BCVV`](https://stellar.expert/explorer/testnet/contract/CD5ERAQWZEAG5KGO5HF7VXKR6J52GINUSMBPGB2FFLGGBQ6H2LH2BCVV).
+[`CCTZAXUE…Z6EC`](https://stellar.expert/explorer/testnet/contract/CCTZAXUEWSFDDDETUWXR4EDCLW4A5XULUN2YSNADQMAESU74C7Q7Z6EC).
 Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the contract.
 
 | What happened | Result |
@@ -116,16 +115,15 @@ Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the c
 | Opening a second case on a holder, not from a court | refused |
 | Court order: the reviewer disagrees | the freeze stayed |
 | One officer tries to release it, then two | refused, then released |
-| Taking tokens back before the notice period ends | refused |
-| Taking them while the appeal has no answer | refused |
-| The reviewer refuses the appeal, two officers take 10 tokens | taken |
-| Taking the whole balance while 50 are on sale | refused until a full revoke removed the offer |
+| The issuer fully revokes a frozen holder | the offer they had standing was gone |
+| The reviewer refuses the appeal | the holder still could not send, until two officers released them |
 | The issuer unfreezes with its own key | the contract reported the bypass |
 | A frozen holder deletes the empty trustline and adds it back | allowed again, until an officer applied the case again |
-| An officer loses the key while a case is open | the other two and the reviewer removed that officer, and closed the case |
-| The reviewer does not answer an appeal in 150 seconds | upholding it was refused, and anyone released the holder |
+| One of three officers loses the key | the other two closed the case, and with the reviewer handed the power back |
+| The reviewer does not answer an appeal in 100 seconds | upholding it was refused, and anyone released the holder |
 | Freezing that holder again straight away | refused |
 | Handing the power back while a case is open, then with none | refused, then the issuer was the admin again |
+| The issuer sets up a new contract with other officers | a new officer could freeze, one who was left out could not act, and the old cases could still be read |
 | Reading the cases | every one counted; closed ones say how they ended |
 
 ## Two things worth knowing about Stellar freezes
@@ -146,7 +144,7 @@ used CaseFreeze.
 | Repository | What it is | State |
 |---|---|---|
 | [contracts](https://github.com/casefreeze/contracts) | the case rules (Rust) | works on testnet |
-| [kit](https://github.com/casefreeze/kit) | Go command line and watcher for issuers and holders | `setup`, `freeze`, `revoke`, `confirm`, `release`, `decide`, `clawback`, `watch` and officer changes work on testnet |
+| [kit](https://github.com/casefreeze/kit) | Go command line and watcher for issuers and holders | `setup`, `freeze`, `revoke`, `confirm`, `release`, `decide`, `status`, `appeal`, `release-late` and `watch` work on testnet |
 | [record](https://github.com/casefreeze/record) | public page showing every case and its state | reads every case on testnet; [example cases are online](https://casefreeze.github.io/record/) |
 
 ## Documents

@@ -32,12 +32,13 @@
   needs every case closed first, and a holder who won an appeal is not protected in the new contract.
 - **The reviewer's address cannot be changed.** A spare key on that account covers a lost key or a handover (the kit
   signs with it, run on testnet 26 December 2026). It has to be added beforehand and is as powerful as the first. A
-  reviewer who will not act, or loses every key, cannot be replaced: appeals are released unanswered, but the admin role cannot be handed back, so
-  the officers cannot be changed either. The record shows the same address whoever holds its keys.
+  reviewer who will not act, or loses every key, cannot be replaced: appeals are
+  released unanswered, but the admin role cannot be handed back, so the officers cannot be changed either. The record
+  shows the same address whoever holds its keys.
 - **The contract compares addresses, not keys.** A reviewer can list an officer's key on their account. The kit refuses
   that at setup and when signing; other tools and the record do not check.
 - **Two officer addresses can belong to one person.** The contract sees keys, not people.
-- Tested only in unit tests, not on testnet: one officer withdrawing, several cases at once.
+- Tested only in unit tests, not on testnet: several cases at once.
 - **A holder that is a contract** (a smart wallet, a vault) is frozen both ways: it cannot send or receive. Whatever
   it holds for other people is frozen with it.
 - **Whether a contract can appeal depends on how it approves calls.** A smart wallet that checks its owner's signature
