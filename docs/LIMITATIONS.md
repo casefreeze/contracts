@@ -11,6 +11,9 @@
 - **Handing back needs the reviewer.** A reviewer who disappears, or who will not sign, keeps the issuer's admin role
   in the contract. Until it is handed back, minting through the asset contract is unreachable; the issuer's classic
   mint and clawback still work, outside any case.
+- **`hand_back` takes any address, and a wrong one cannot be undone.** The kit's `prepare-hand-back` offers only the
+  token's own issuer, and refuses when nobody can sign for that account. An issuer that locks its account can
+  therefore never change its officers.
 - **An empty trustline can be deleted and re-added** while frozen, and the new one is not frozen. Nothing stops it
   by itself: an officer has to call `refreeze`. An issuer that requires authorization for new trustlines would likely
   close this (not tested).
