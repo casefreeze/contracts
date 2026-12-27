@@ -2,7 +2,9 @@
 
 - **A contract freeze leaves open sell offers.** Documented Stellar behaviour. 10 tokens sold from a frozen test
   account. A full revoke by the issuer's key removes them; the contract cannot do that itself.
-- **The issuer's own key still works.** The contract only detects an unfreeze, and only while a case is open.
+- **The issuer's own key still works.** The contract only detects an unfreeze, and only while a case is open. If the
+  issuer has switched clawback on for its account, it can also take a holder's tokens with that key, outside any case.
+  The record shows both; nothing here prevents them.
 - **A silent reviewer releases the holder** after the answer time, unless the order is from a court. That is meant to
   protect holders, and it means an issuer has to choose a reviewer who will be there. Somebody still has to send
   `release_unanswered`: nothing runs on a timer.
@@ -14,12 +16,8 @@
   close this (not tested).
 - **A won appeal protects for a set time only** (the cooldown), and not against a court order. Officers can mark any
   order as from a court. The record shows that they did; the contract cannot check it.
-- **Officers are trusted.** Two of them can freeze with a made-up order, or release a real court order early. If
-  they mark a made-up order as from a court, an appeal does not stop them taking the tokens; only the notice period
-  delays it. The contract records who did it; it cannot check the paper.
-- **Taken tokens do not come back.** An appeal accepted after a clawback releases the freeze only.
-- **Tokens on sale cannot be taken** until a full revoke removes the offer. A trustline made before the issuer
-  switched clawback on can never be clawed back (documented Stellar behaviour, not tested by us).
+- **Officers are trusted.** Two of them can freeze with a made-up order, or release a real court order early. The
+  contract records who did it; it cannot check the paper.
 - **Expiry is not automatic.** An unconfirmed freeze stays until somebody calls `release_expired`.
 - A case is kept 90 days from its last renewal. After that it is archived (it can be restored, it is not lost), and
   nothing renews it automatically yet.
@@ -28,20 +26,18 @@
 - **An officer or reviewer who is also the holder is not stopped.** An officer can withdraw their own freeze while
   it has no order, and a reviewer can answer their own appeal. Give these roles to addresses that hold none of the
   token.
-- **With only two officers, one lost key is enough to get stuck.** Changing officers takes two of them. With three
-  or more, one can be replaced.
-- **Adding an officer needs the kit.** The Stellar CLI cannot sign for somebody inside a list. The kit's
-  `prepare-officers`, `approve-officers` and `submit-officers` can, and ran on testnet (26 December 2026). The file
-  goes from signer to signer in turn; copies signed separately cannot be joined.
+- **With only two officers, one lost key is enough to get stuck.** No order can be attached, a court-ordered freeze can
+  never be lifted, and the admin role can never be handed back. Name at least three.
+- **Officers cannot be changed inside a contract.** The issuer takes the admin role back and sets up a new contract. That
+  needs every case closed first, and a holder who won an appeal is not protected in the new contract.
 - **The reviewer's address cannot be changed.** A spare key on that account covers a lost key or a handover (the kit
   signs with it, run on testnet 26 December 2026). It has to be added beforehand and is as powerful as the first. A
-  reviewer who will not act, or loses every key, cannot be replaced: appeals are released unanswered, but the officers cannot be changed
-  and the admin role cannot be handed back. The record shows the same address whoever holds its keys.
+  reviewer who will not act, or loses every key, cannot be replaced: appeals are released unanswered, but the admin role cannot be handed back, so
+  the officers cannot be changed either. The record shows the same address whoever holds its keys.
 - **The contract compares addresses, not keys.** A reviewer can list an officer's key on their account. The kit refuses
   that at setup and when signing; other tools and the record do not check.
-- **A new key can belong to the same person.** An officer who freezes and is then given a new key could confirm their
-  own freeze with it. The contract sees keys, not people.
-- Tested only in unit tests, not on testnet: one officer withdrawing, several cases at once, an appeal under a court order not delaying a clawback.
+- **Two officer addresses can belong to one person.** The contract sees keys, not people.
+- Tested only in unit tests, not on testnet: one officer withdrawing, several cases at once.
 - **A holder that is a contract** (a smart wallet, a vault) is frozen both ways: it cannot send or receive. Whatever
   it holds for other people is frozen with it.
 - **Whether a contract can appeal depends on how it approves calls.** A smart wallet that checks its owner's signature

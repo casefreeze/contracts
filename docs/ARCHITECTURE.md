@@ -30,10 +30,10 @@ Nothing depends on Horizon, which Stellar's docs say is on its way out. The desi
 One contract per asset.
 
 ```text
-Config  token, officers[], reviewer, emergency_window, cooldown, notice, answer_time
+Config  token, officers[], reviewer, emergency_window, cooldown, answer_time
 Next    number of the next case
-Case(n) holder, opened_by, reason, order?, court, ordered_at, taken, expires_at, appeal?, decision?, ending, opened_at,
-        appealed_at, closed_at
+Case(n) holder, opened_by, reason, order?, court, ordered_at, expires_at, appeal?, decision?, ending, opened_at, appealed_at,
+        closed_at
 Standing(holder)      open cases, the one not from a court, and until when a won appeal protects them
 BlockedUntil(holder)  until when one officer alone cannot freeze them again
 ```
@@ -56,12 +56,10 @@ reads that log and carries what it found from one reading to the next.
 | `appeal` | the holder | built |
 | `decide` | the reviewer | built |
 | `release_unanswered` | nobody, once the reviewer's time has passed | built |
-| `clawback` | two officers, see below | built |
 | `keep_alive` | anyone | built |
 | `config`, `case`, `case_count` | nobody, read only | built |
 | `refreeze` | one officer, open case only | built |
 | `hand_back` | two officers and the reviewer, no case open | built |
-| `rotate_officers` | two officers, the reviewer and everyone who joins | built |
 
 ## What one person cannot do
 
@@ -88,32 +86,18 @@ time.
 
 `answer_time` seconds after there is both an appeal and an order, if there is no answer and the order is not from a
 court, anyone can call `release_unanswered`. From then on the reviewer can still accept the appeal, but can no longer
-uphold the freeze, and an officer cannot apply it again. An unanswered appeal keeps blocking a clawback until the case
-is closed.
+uphold the freeze, and an officer cannot apply it again.
 
-## Changing officers
+## What the contract cannot do
 
-`rotate_officers` takes the whole new list, so everyone who signs sees exactly who will be an officer.
+- **Change its own people or times.** Officers, reviewer and time limits are set once. To change them, close the open
+  cases, take the admin role back with `hand_back`, and set up a new contract. The old cases stay readable in the old
+  one. A won appeal does not protect the holder in the new one.
+- **Take tokens.** There is no call for it. An issuer whose account has clawback switched on can still take tokens
+  back with its own key. That is outside every rule here, and the record shows it.
 
-- Two current officers and the reviewer sign. So does everyone who joins: with a wrong address in a list of two, no
-  two officers could ever act again.
-- The list follows the same rules as at setup: at least two officers, nobody twice, and not the reviewer.
-- It works while cases are open. They carry on under the new list, and a new officer does not get around the time
-  limit on freezing the same holder again.
-- Somebody who leaves or loses a key does not have to sign, as long as two other officers can.
-
-## Taking tokens back
-
-Clawback cannot be undone, so it has more conditions than a freeze:
-
-1. The case has an order.
-2. The notice period has passed since the order was attached. The holder is frozen during it, so the tokens cannot
-   leave while everyone waits.
-3. No appeal is waiting for an answer. A court order is not held up by this, because the reviewer cannot overrule it.
-
-The case stays open afterwards and records the total taken. The contract cannot take tokens that are offered for
-sale; a full revoke by the issuer removes the offer first. It also cannot take anything from a trustline made before
-the issuer switched clawback on.
+Both were built, then taken out on 27 December 2026 ([ROADMAP](../ROADMAP.md) 1.5 and 1.6). Error numbers 15 to 18
+belonged to them and are not used again.
 
 ## A complete freeze
 
@@ -141,7 +125,7 @@ that leave cannot be called back, while a removed offer can be placed again.
 | Two officers enter a fingerprint for an order that does not exist | the contract cannot tell; the record shows who |
 | Two officers release a court-ordered freeze early | the contract cannot check the court; the record shows who |
 | Reviewer never answers | anyone can release the holder after `answer_time`; court orders excepted |
-| An officer loses a key or leaves | `rotate_officers`, if two others can still sign; so appoint at least three |
+| An officer loses a key or leaves | two others can still do everything two officers do; so appoint at least three |
 | The reviewer loses a key | a spare key on the same account, added beforehand; the address stays the same |
 
 ## Security notes

@@ -6,16 +6,15 @@ empty modules they need.
 
 ## Phase 0 (no issues: maintainer setup)
 
-## Phase 1: rules (6)
+## Phase 1: rules (5)
 
 | Title | Steps | Done when |
 |---|---|---|
-| Testnet check: a trustline made before clawback was switched on | script it, write what happens | a dated note in `docs/` |
 | Unit test: confirm twice is refused | one test | it fails if the check is removed |
 | Unit test: actions on a closed case are refused | one test for appeal and confirm | both return `CaseClosed` |
 | Unit test: unknown case number | one test | returns `NoSuchCase` |
 | Testnet check: a re-created trustline when the issuer requires authorization | script it, write what happens | a dated note in `docs/` |
-| Testnet check: a holder with tokens in a liquidity pool | freeze and claw back, write what happens | a dated note in `docs/` |
+| Testnet check: a holder with tokens in a liquidity pool | freeze, then full revoke, write what happens | a dated note in `docs/` |
 
 ## Phase 2: kit (4)
 
@@ -42,4 +41,4 @@ empty modules they need.
 | Glossary for non-lawyers | freeze, revoke, clawback, order | linked from README |
 | Walkthrough for a holder | how to check and appeal | follows the real commands |
 
-Total: 17.
+Total: 16.

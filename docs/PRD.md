@@ -2,7 +2,7 @@
 
 ## What we are building
 
-CaseFreeze: rules, tools and a public record for freezing and taking back regulated tokens on Stellar.
+CaseFreeze: rules, tools and a public record for freezing regulated tokens on Stellar.
 
 ## Who it is for
 
@@ -35,7 +35,7 @@ CaseFreeze: rules, tools and a public record for freezing and taking back regula
 | FR-5 | A freeze also stops tokens already offered for sale | tested by hand, not in a tool |
 | FR-6 | Anyone can list cases and their state without trusting our servers | contract done, record page not started |
 | FR-7 | Going around the contract is visible | done in proof |
-| FR-8 | Clawback only under a case that has an order, after a notice period | done in proof |
+| FR-8 | Clawback only under a case that has an order, after a notice period | dropped, 27 December 2026: see [ROADMAP](../ROADMAP.md) 1.5 |
 | FR-9 | The issuer can take the freeze power back, with more than one signature | done in proof |
 | FR-10 | The reviewer cannot overturn a court order | done in proof |
 
