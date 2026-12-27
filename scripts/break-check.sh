@@ -3,7 +3,8 @@
 export PATH=$HOME/.cargo/bin:$HOME/.local/bin:$PATH
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$HOME/casefreeze-target}
 SRC=$(cd "$(dirname "$0")/../contracts/freeze" && pwd)
-D=$(mktemp -d); cp -r "$SRC"/{Cargo.toml,Cargo.lock,src} "$D"/; cd "$D" || exit 1
+D=$(mktemp -d); mkdir "$D/freeze"; cp -r "$SRC"/{Cargo.toml,Cargo.lock,src} "$D/freeze/"
+cp -r "$SRC/../test-holder" "$D/"; cd "$D/freeze" || exit 1 # the tests use the small wallet next door
 # The broken copy builds in the same target folder as the real code, and cargo would think that build
 # newer than the sources. Remove it on the way out, or the next test run uses the broken code.
 trap 'cargo clean -q -p casefreeze; rm -rf "$D"' EXIT
@@ -47,6 +48,15 @@ check "the reviewer must sign a change of officers" lib.rs $'config.reviewer.req
 check "a new officer must sign" lib.rs 'joining.require_auth();' ''
 check "a new list of officers is checked" lib.rs 'cases::check_people(e, &officers, &config.reviewer);' ''
 check "no hand-back while a case is open" lib.rs 'panic_with_error!(e, Error::CasesOpen);' ''
-check "a lapsed case is not applied again" lib.rs 'if lapsed {' 'if false {'
+check "a lapsed case is not applied again" lib.rs 'if cases::lapsed(e, &case) {
+            panic_with_error!(e, Error::Expired);
+        }
+        StellarAssetClient' 'if false {
+            panic_with_error!(e, Error::Expired);
+        }
+        StellarAssetClient'
+check "only one open case that is not from a court" cases.rs 'panic_with_error!(e, Error::AlreadyOpen);' ''
+check "a won appeal stops a new freeze" cases.rs 'panic_with_error!(e, Error::Cleared);' ''
+check "one officer cannot protect a holder" cases.rs '&& case.order.is_some();' ';'
 
 exit $missed

@@ -113,7 +113,7 @@ fn an_appeal_that_is_refused_keeps_the_freeze() {
 fn closing_one_case_does_not_unfreeze_while_another_is_open() {
     let w = world();
     let first = w.freeze();
-    w.freeze_with_order(false);
+    w.freeze_with_order(true);
     w.wait(WINDOW);
     w.rules.release_expired(&first);
     assert!(!w.can_send());

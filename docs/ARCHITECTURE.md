@@ -34,7 +34,7 @@ Config  token, officers[], reviewer, emergency_window, cooldown, notice
 Next    number of the next case
 Case(n) holder, opened_by, reason, order?, court, ordered_at, taken, expires_at, appeal?, decision?, ending, opened_at,
         appealed_at, closed_at
-Open(holder)          how many of their cases are open
+Standing(holder)      open cases, the one not from a court, and until when a won appeal protects them
 BlockedUntil(holder)  until when one officer alone cannot freeze them again
 ```
 
@@ -67,6 +67,15 @@ itself, so the record needs no event history, which public RPC servers keep only
   passed. Two officers with an order always can.
 - Lift an ordered freeze: that takes two officers, or the reviewer on an appeal.
 - Overturn a court order: the reviewer's disagreement is recorded, the freeze stays.
+
+## What a won appeal is worth
+
+- **One open case.** A holder has at most one that is not from a court, so a second case cannot be waiting behind the
+  appeal. One that ran out without an order is closed when the next one opens.
+- **No starting again.** After the reviewer accepts an appeal, only a court order can freeze that holder until the
+  cooldown has passed. So can releasing an ordered freeze before the reviewer answers.
+- **Not one officer's gift.** A freeze without an order cannot protect anybody unless the reviewer accepts the appeal,
+  or one officer could shield a friend by freezing them and taking it back.
 
 ## Changing officers
 

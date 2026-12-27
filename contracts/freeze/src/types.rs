@@ -34,6 +34,11 @@ pub enum Error {
     BadAmount = 18,
     /// The admin role cannot be handed back while anyone is under a case.
     CasesOpen = 19,
+    /// The holder already has an open case that is not from a court.
+    AlreadyOpen = 20,
+    /// The holder's last appeal was accepted or never refused, so for now only a court order can
+    /// freeze them.
+    Cleared = 21,
 }
 
 #[contracttype]
@@ -89,6 +94,19 @@ pub struct Case {
     pub closed_at: u64,
 }
 
+/// What the contract keeps about a holder besides their cases.
+#[contracttype]
+#[derive(Clone)]
+pub struct Standing {
+    /// How many of their cases are open.
+    pub open: u32,
+    /// Their open case that is not from a court. There is never more than one, so that a won
+    /// appeal cannot be outlasted by a second case.
+    pub ordinary: Option<u64>,
+    /// Until when only a court order can freeze them.
+    pub cleared_until: u64,
+}
+
 #[contracttype]
 pub enum Key {
     Config,
@@ -96,8 +114,7 @@ pub enum Key {
     /// How many cases are open in all.
     OpenAll,
     Case(u64),
-    /// How many open cases a holder has.
-    Open(Address),
+    Standing(Address),
     /// Until when one officer alone cannot freeze this holder again.
     BlockedUntil(Address),
 }

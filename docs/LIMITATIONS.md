@@ -9,6 +9,8 @@
 - **An empty trustline can be deleted and re-added** while frozen, and the new one is not frozen. Nothing stops it
   by itself: an officer has to call `refreeze`. An issuer that requires authorization for new trustlines would likely
   close this (not tested).
+- **A won appeal protects for a set time only** (the cooldown), and not against a court order. Officers can mark any
+  order as from a court. The record shows that they did; the contract cannot check it.
 - **Officers are trusted.** Two of them can freeze with a made-up order, or release a real court order early. If
   they mark a made-up order as from a court, an appeal does not stop them taking the tokens; only the notice period
   delays it. The contract records who did it; it cannot check the paper.

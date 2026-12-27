@@ -46,7 +46,8 @@ fn one_officer_cannot_freeze_again_to_get_around_the_window() {
 #[test]
 fn two_officers_with_an_order_can_freeze_during_the_cooldown() {
     let w = world();
-    w.freeze();
+    let first = w.freeze();
+    w.rules.withdraw(&w.one, &first);
     let id = w.freeze_with_order(false);
     assert_eq!(w.rules.case(&id).order, Some(hash(&w.env, 2)));
     assert_eq!(w.rules.case(&id).expires_at, 0);

@@ -2,7 +2,7 @@
 
 use soroban_sdk::{panic_with_error, token::StellarAssetClient, Address, Env, Vec};
 
-use crate::types::{Case, CaseClosed, Config, Ending, Error, Frozen, Key};
+use crate::types::{Case, CaseClosed, Config, Ending, Error, Frozen, Key, Standing};
 
 const DAY: u32 = 17_280; // ledgers, at about five seconds each
 /// How long a stored entry lasts from the change that renewed it.
@@ -71,7 +71,7 @@ fn renew(e: &Env, key: &Key) {
 pub fn keep(e: &Env, case_id: u64) {
     let case = get(e, case_id);
     renew(e, &Key::Case(case_id));
-    renew(e, &Key::Open(case.holder));
+    renew(e, &Key::Standing(case.holder));
 }
 
 pub fn save(e: &Env, case_id: u64, case: &Case) {
@@ -79,10 +79,50 @@ pub fn save(e: &Env, case_id: u64, case: &Case) {
     renew(e, &Key::Case(case_id));
 }
 
-fn set_open_count(e: &Env, holder: &Address, count: u32) {
-    let key = Key::Open(holder.clone());
-    e.storage().persistent().set(&key, &count);
+pub fn standing(e: &Env, holder: &Address) -> Standing {
+    e.storage()
+        .persistent()
+        .get(&Key::Standing(holder.clone()))
+        .unwrap_or(Standing {
+            open: 0,
+            ordinary: None,
+            cleared_until: 0,
+        })
+}
+
+pub fn set_standing(e: &Env, holder: &Address, standing: &Standing) {
+    let key = Key::Standing(holder.clone());
+    e.storage().persistent().set(&key, standing);
     renew(e, &key);
+}
+
+/// True once an emergency freeze has gone too long without an order.
+pub fn lapsed(e: &Env, case: &Case) -> bool {
+    case.order.is_none() && e.ledger().timestamp() >= case.expires_at
+}
+
+/// True when a case ends in a way that protects the holder for a while: the reviewer accepted
+/// their appeal, or a freeze with an order ended while their appeal had no answer, so that officers
+/// cannot release it and start again. A freeze without an order is one officer's act, and cannot
+/// protect anybody without the reviewer.
+fn clears_the_holder(case: &Case) -> bool {
+    let unanswered = case.appeal.is_some() && case.decision.is_none() && case.order.is_some();
+    !case.court && (case.ending == Ending::AppealAccepted || unanswered)
+}
+
+/// Checks that a case without a court order may be opened now. One that ran out for lack of an
+/// order does not stand in the way: it is closed here.
+fn allow_ordinary(e: &Env, holder: &Address) {
+    if let Some(id) = standing(e, holder).ordinary {
+        let earlier = get(e, id);
+        if !lapsed(e, &earlier) {
+            panic_with_error!(e, Error::AlreadyOpen);
+        }
+        close(e, id, earlier, Ending::Expired);
+    }
+    if e.ledger().timestamp() < standing(e, holder).cleared_until {
+        panic_with_error!(e, Error::Cleared);
+    }
 }
 
 pub fn all_open(e: &Env) -> u64 {
@@ -98,18 +138,14 @@ pub fn total(e: &Env) -> u64 {
     e.storage().instance().get(&Key::Next).unwrap_or(1) - 1
 }
 
-pub fn open_count(e: &Env, holder: &Address) -> u32 {
-    e.storage()
-        .persistent()
-        .get(&Key::Open(holder.clone()))
-        .unwrap_or(0)
-}
-
 /// Freezes the holder named in `case` and records it. Returns the case number.
 pub fn open(e: &Env, token: &Address, case: Case) -> u64 {
+    if !case.court {
+        allow_ordinary(e, &case.holder);
+    }
     let token = StellarAssetClient::new(e, token);
-    let open = open_count(e, &case.holder);
-    if open == 0 && !token.authorized(&case.holder) {
+    let mut standing = standing(e, &case.holder);
+    if standing.open == 0 && !token.authorized(&case.holder) {
         panic_with_error!(e, Error::AlreadyFrozenOutside);
     }
     token.set_authorized(&case.holder, &false);
@@ -117,7 +153,11 @@ pub fn open(e: &Env, token: &Address, case: Case) -> u64 {
     let case_id = total(e) + 1;
     e.storage().instance().set(&Key::Next, &(case_id + 1));
     save(e, case_id, &case);
-    set_open_count(e, &case.holder, open + 1);
+    standing.open += 1;
+    if !case.court {
+        standing.ordinary = Some(case_id);
+    }
+    set_standing(e, &case.holder, &standing);
     set_all_open(e, all_open(e) + 1);
     Frozen {
         holder: case.holder,
@@ -134,11 +174,20 @@ pub fn close(e: &Env, case_id: u64, mut case: Case, ending: Ending) {
     case.ending = ending;
     case.closed_at = e.ledger().timestamp();
     save(e, case_id, &case);
-    let left = open_count(e, &case.holder) - 1;
-    set_open_count(e, &case.holder, left);
+    let config = config(e);
+    let mut standing = standing(e, &case.holder);
+    standing.open -= 1;
+    if !case.court {
+        standing.ordinary = None;
+    }
+    if clears_the_holder(&case) {
+        standing.cleared_until = case.closed_at.saturating_add(config.cooldown);
+    }
+    set_standing(e, &case.holder, &standing);
+    let left = standing.open;
     set_all_open(e, all_open(e) - 1);
     if left == 0 {
-        let token = StellarAssetClient::new(e, &config(e).token);
+        let token = StellarAssetClient::new(e, &config.token);
         // A holder can delete an empty trustline while frozen. Then there is nothing to unfreeze,
         // and failing here would leave the case open for good.
         if token.try_authorized(&case.holder).is_ok() {

@@ -10,7 +10,10 @@
 //!   Two officers with an order always can.
 //! * The holder can appeal once per case. A reviewer who rejects the freeze releases it, except on
 //!   a court order, which only two officers can release.
-//! * The holder stays frozen while any of their cases is open.
+//! * When the reviewer accepts an appeal, or a freeze with an order ends while the appeal has no
+//!   answer, only a court order can freeze that holder again until `cooldown` seconds have passed.
+//! * A holder has at most one open case that is not from a court, and stays frozen while any of
+//!   their cases is open.
 //! * A holder who re-creates an empty trustline is allowed again. An officer can `refreeze`.
 //! * The admin role goes back only when two officers and the reviewer sign and no case is open.
 //! * Officers are replaced only when two of them, the reviewer and everyone who joins sign.
@@ -148,8 +151,13 @@ impl CaseFreeze {
         if case.order.is_some() {
             panic_with_error!(e, Error::AlreadyConfirmed);
         }
-        if e.ledger().timestamp() >= case.expires_at {
+        if cases::lapsed(e, &case) {
             panic_with_error!(e, Error::Expired);
+        }
+        if court {
+            let mut standing = cases::standing(e, &case.holder);
+            standing.ordinary = None;
+            cases::set_standing(e, &case.holder, &standing);
         }
         case.order = Some(order.clone());
         case.court = court;
@@ -167,7 +175,7 @@ impl CaseFreeze {
     /// Anyone can lift an emergency freeze that nobody confirmed in time.
     pub fn release_expired(e: &Env, case_id: u64) {
         let case = cases::get_open(e, case_id);
-        if case.order.is_some() || e.ledger().timestamp() < case.expires_at {
+        if !cases::lapsed(e, &case) {
             panic_with_error!(e, Error::NotExpired);
         }
         cases::close(e, case_id, case, Ending::Expired);
@@ -225,8 +233,7 @@ impl CaseFreeze {
     pub fn refreeze(e: &Env, officer: Address, case_id: u64) {
         let config = cases::officer(e, &officer);
         let case = cases::get_open(e, case_id);
-        let lapsed = case.order.is_none() && e.ledger().timestamp() >= case.expires_at;
-        if lapsed {
+        if cases::lapsed(e, &case) {
             panic_with_error!(e, Error::Expired);
         }
         StellarAssetClient::new(e, &config.token).set_authorized(&case.holder, &false);
@@ -318,7 +325,7 @@ impl CaseFreeze {
     }
 
     pub fn open_cases(e: &Env, holder: Address) -> u32 {
-        cases::open_count(e, &holder)
+        cases::standing(e, &holder).open
     }
 
     /// True when a case says the holder is frozen but the token says they are not: somebody
@@ -327,7 +334,8 @@ impl CaseFreeze {
         let config = cases::config(e);
         let token = StellarAssetClient::new(e, &config.token);
         // An error here means there is no trustline, so the holder cannot use the token.
-        cases::open_count(e, &holder) > 0 && matches!(token.try_authorized(&holder), Ok(Ok(true)))
+        cases::standing(e, &holder).open > 0
+            && matches!(token.try_authorized(&holder), Ok(Ok(true)))
     }
 }
 

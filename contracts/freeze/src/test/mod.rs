@@ -1,5 +1,6 @@
 //! Shared setup for the tests.
 
+mod appeals;
 mod contracts;
 mod handback;
 mod limits;
