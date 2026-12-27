@@ -92,10 +92,10 @@ If the reviewer does not answer in time, anyone can release the holder, unless t
 the people holding the documents can read them. See
 [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
-## Proven on testnet (26 December 2026)
+## Proven on testnet (27 December 2026)
 
 Contract:
-[`CC2ZBIT6…7YOD`](https://stellar.expert/explorer/testnet/contract/CC2ZBIT6H7DSEZAWH535DASC5TDIA7BS2U7CYON2A5IHF47L5WNE7YOD).
+[`CCNXJBCH…T4Q2`](https://stellar.expert/explorer/testnet/contract/CCNXJBCHUQ5Q6R6RMDVEZ3BMURX46Q5OK6LGF6UCHAZHYIL3BYLTD4Q2).
 Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the contract.
 
 | What happened | Result |
@@ -105,6 +105,8 @@ Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the c
 | Nobody confirms within 90 seconds | anyone lifted the freeze |
 | The same officer tries to freeze again straight away | refused |
 | Two officers freeze, the holder appeals, the reviewer accepts | the holder could send again |
+| Freezing that holder again after they won | refused |
+| Opening a second case on a holder, not from a court | refused |
 | Court order: the reviewer disagrees | the freeze stayed |
 | One officer tries to release it, then two | refused, then released |
 | Taking tokens back before the notice period ends | refused |
@@ -114,8 +116,10 @@ Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the c
 | The issuer unfreezes with its own key | the contract reported the bypass |
 | A frozen holder deletes the empty trustline and adds it back | allowed again, until an officer applied the case again |
 | An officer loses the key while a case is open | the other two and the reviewer removed that officer, and closed the case |
+| The reviewer does not answer an appeal in 150 seconds | upholding it was refused, and anyone released the holder |
+| Freezing that holder again straight away | refused |
 | Handing the power back while a case is open, then with none | refused, then the issuer was the admin again |
-| Reading the cases | seven counted; closed ones say how they ended |
+| Reading the cases | every one counted; closed ones say how they ended |
 
 ## Two things worth knowing about Stellar freezes
 

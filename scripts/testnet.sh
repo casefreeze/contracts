@@ -12,6 +12,7 @@ die() { say "STOPPED: $*"; exit 1; }
 WINDOW=90
 COOLDOWN=180
 NOTICE=60
+ANSWER=150 # longer than the notice, so the reviewer can still answer after waiting it out
 U=10000000 # stroops in one unit
 
 stellar contract build >/tmp/cf-build.log 2>&1 || { tail -20 /tmp/cf-build.log; die build; }
@@ -34,7 +35,12 @@ tx() { local l=$1; shift; out=$("$@" 2>&1) || { say "$out"; die "$l"; }; say "ok
 # refused <expected error> <label> <command>: must fail, and for that reason.
 refused() {
   local want=$1 l=$2; shift 2
-  out=$("$@" 2>&1) && die "$l was allowed"
+  # A dropped connection is tried again. That is safe here, since a refused call changes nothing.
+  for try in 1 2 3 4; do
+    out=$("$@" 2>&1) && die "$l was allowed"
+    echo "$out" | grep -qE 'client error|timed out|Timeout' || break
+    sleep 8
+  done
   echo "$out" | grep -qF "$want" || { say "$out"; die "$l failed, but not with $want"; }
   say "refused $l -> $want"
 }
@@ -48,7 +54,7 @@ tx "holder offers 100 FAIR for XLM" stellar tx new manage-sell-offer --source "$
 
 SAC=$(stellar contract asset deploy --asset "$ASSET" --source "$RUN-issuer" 2>/tmp/$RUN-sac.log) || { cat /tmp/$RUN-sac.log; die "asset contract"; }
 say "asset contract: $SAC"
-RULES=$(stellar contract deploy --wasm "$WASM" --source "$RUN-issuer" -- --token "$SAC" --officers "[\"$ONE\",\"$TWO\",\"$THREE\"]" --reviewer "$REVIEWER" --emergency_window $WINDOW --cooldown $COOLDOWN --notice $NOTICE 2>/tmp/$RUN-rules.log) || { cat /tmp/$RUN-rules.log; die "rules contract"; }
+RULES=$(stellar contract deploy --wasm "$WASM" --source "$RUN-issuer" -- --token "$SAC" --officers "[\"$ONE\",\"$TWO\",\"$THREE\"]" --reviewer "$REVIEWER" --emergency_window $WINDOW --cooldown $COOLDOWN --notice $NOTICE --answer_time $ANSWER 2>/tmp/$RUN-rules.log) || { cat /tmp/$RUN-rules.log; die "rules contract"; }
 say "rules contract: $RULES"
 tx "asset admin handed to the rules contract" stellar contract invoke --id "$SAC" --source "$RUN-issuer" -- set_admin --new_admin "$RULES"
 
@@ -100,7 +106,9 @@ open "two officers freeze with an order" ordered "reason 2" false
 tx "holder appeals" call holder appeal --case_id "$ID" --appeal "$(h 'appeal 2')"
 tx "reviewer accepts the appeal" call reviewer decide --case_id "$ID" --upheld false --decision "$(h 'decision 2')"
 tx "holder can send after the appeal" pay
+CLEARED_AT=$(date +%s)
 recorded 2 4 "closed by an accepted appeal"
+refused 'Error(Contract, #21)' "freezing again after the holder won" ordered "again" false
 tx "anyone renews the storage of case 2" call other keep_alive --case_id 2
 
 say "--- court order, reviewer disagrees"
@@ -114,7 +122,10 @@ recorded "$ID" 3 "released by two officers"
 tx "holder can send again" pay
 
 say "--- full revoke by the issuer"
+left=$((CLEARED_AT + COOLDOWN + 15 - $(date +%s)))
+if [ "$left" -gt 0 ]; then say "waiting $left s until the won appeal no longer protects the holder"; sleep "$left"; fi
 open "two officers freeze with an order" ordered "reason 4" false
+refused 'Error(Contract, #20)' "opening a second case beside it" ordered "second" false
 say "offers while frozen by the rules: $(offers)"
 tx "issuer also fully revokes" flags --clear-authorize-to-maintain-liabilities
 sleep 6
@@ -181,6 +192,19 @@ say "--- handing the admin role back"
 hand() { call reviewer hand_back --officer "$RUN-one" --second "$RUN-three" --new_admin "$ISSUER"; }
 refused 'Error(Contract, #19)' "handing back while a case is open" hand
 tx "the officers who are left release the last case" call one release --officer "$ONE" --second "$RUN-three" --case_id "$ID"
+
+say "--- the reviewer does not answer"
+tx "holder receives 100 units again" stellar tx new payment --source "$RUN-issuer" --destination "$HOLDER" --asset "$ASSET" --amount $((100*U))
+silent() { call one freeze_with_order --officer "$ONE" --second "$RUN-three" --holder "$HOLDER" --reason "$(h "$1")" --order "$(h "order $1")" --court false; }
+open "two officers freeze with an order" silent "reason 8"
+tx "holder appeals" call holder appeal --case_id "$ID" --appeal "$(h 'appeal 8')"
+refused 'Error(Contract, #23)' "releasing before the reviewer's time has passed" call other release_unanswered --case_id "$ID"
+say "waiting $ANSWER s for the reviewer's time to pass"; sleep $((ANSWER + 10))
+refused 'Error(Contract, #22)' "the reviewer upholding too late" call reviewer decide --case_id "$ID" --upheld true --decision "$(h late)"
+tx "anyone releases the unanswered holder" call other release_unanswered --case_id "$ID"
+recorded "$ID" 5 "released because nobody answered"
+tx "holder can send again" pay
+refused 'Error(Contract, #21)' "freezing again straight away" silent "again"
 tx "two officers and the reviewer hand the role back" hand
 ADMIN=$(stellar contract invoke --id "$SAC" --source "$RUN-other" --send=no -- admin 2>/dev/null | tr -d '"')
 [ "$ADMIN" = "$ISSUER" ] || die "admin is $ADMIN, not the issuer"
