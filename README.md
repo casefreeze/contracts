@@ -2,6 +2,8 @@
 
 **Due process for freezing tokens on Stellar.** Testnet only. Not audited.
 
+**[Try it yourself in your browser](https://casefreeze.github.io/record/try/):** be the holder, get frozen, appeal.
+
 [See example cases on the public record](https://casefreeze.github.io/record/) ·
 [Follow one case, start to finish](#one-case-start-to-finish)
 
