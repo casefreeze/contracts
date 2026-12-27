@@ -26,7 +26,8 @@ The issuer hands the freeze power to a contract. From then on, a freeze made thr
   unless the order is from a court.
 - **A way out.** The issuer gets the power back with two officers and the reviewer, once no case is open.
 - **Officers can change.** Two of them, the reviewer and everyone who joins sign. Open cases carry on.
-- **A public record** of every case. It does not show yet when the issuer goes around the contract with its own key.
+- **A public record** of every case, and of what the issuer does around the rules with its own key: freezing with no
+  case, letting a frozen account go, or taking tokens back.
 
 ```mermaid
 stateDiagram-v2
@@ -44,8 +45,9 @@ An issuer freezes a holder, the holder appeals, and the reviewer agrees with the
 [case 2 on the public record](https://casefreeze.github.io/record/case/2/), made up and run on testnet.
 
 `casefreeze` is the command line from the [kit](https://github.com/casefreeze/kit):
-[download it](https://github.com/casefreeze/kit/releases/tag/v0.1.0), or run `go run ./cmd/casefreeze` from the kit
-folder. Each person has only their own keys. `C...` is the contract, `G...` an account and `N` the
+run `go run ./cmd/casefreeze` from the kit folder. (The
+[v0.1.0 download](https://github.com/casefreeze/kit/releases/tag/v0.1.0) was made for the contract before 27 December
+2026.) Each person has only their own keys. `C...` is the contract, `G...` an account and `N` the
 case number.
 
 **Once, before any freeze: the issuer sets the token up**, naming two or more officers, a reviewer for appeals and the
@@ -54,7 +56,7 @@ time limits. `casefreeze.wasm` is this repository built with `stellar contract b
 
 ```sh
 casefreeze setup --asset DEMO --officers G...,G... --reviewer G... --wasm casefreeze.wasm \
-    --emergency-window 72h --cooldown 168h --notice 24h --yes
+    --emergency-window 72h --cooldown 168h --notice 24h --answer-time 336h --yes
 ```
 
 **1. Two officers freeze the holder.** They give a reason and attach an order. The documents stay with the issuer; only
@@ -86,7 +88,8 @@ casefreeze decide --contract C... --case N --holder G... --decision answer.txt -
 **4. Anyone can check it.** The [record](https://github.com/casefreeze/record) reads the cases from the network, with
 no key, and writes [a page](https://casefreeze.github.io/record/case/2/) showing each step and when it happened.
 
-Nothing makes the reviewer answer in time, and nobody but the people holding the documents can read them. See
+If the reviewer does not answer in time, anyone can release the holder, unless the order is from a court. Nobody but
+the people holding the documents can read them. See
 [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## Proven on testnet (26 December 2026)

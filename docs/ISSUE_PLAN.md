@@ -28,13 +28,12 @@ empty modules they need.
 | `appeal` command | wrap the appeal call | test against a mocked client |
 | Example: a wallet explains a failed send | short script | runs against testnet |
 
-## Phase 3: record (5)
+## Phase 3: record (4)
 
 | Title | Steps | Done when |
 |---|---|---|
 | Case state badge | a small label for emergency, ordered, closed | a test for each state |
 | Time-left display | how long an unconfirmed freeze had left when the page was made | tested at zero and past |
-| Bypass warning banner | read `bypassed` for each open case and show it | screenshot in the PR |
 | Empty list and stale page | say so when there are no cases, or when the page is over a day old | both visible in tests |
 | Keyboard and screen reader pass on the case page | fix what the check finds | no serious findings |
 

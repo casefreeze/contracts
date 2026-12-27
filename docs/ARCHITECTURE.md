@@ -39,7 +39,9 @@ BlockedUntil(holder)  until when one officer alone cannot freeze them again
 ```
 
 Cases are numbered from 1, so a reader asks `case_count` and then reads each one. The dates are on the case
-itself, so the record needs no event history, which public RPC servers keep only briefly.
+itself, so showing the cases needs no event history, which public RPC servers keep only briefly. Seeing what the issuer
+did with its own key does: the token's contract logs every freeze, unfreeze and take-back, whoever did it. The record
+reads that log and carries what it found from one reading to the next.
 
 ## Calls
 
@@ -113,7 +115,7 @@ the issuer switched clawback on.
 1. `freeze` on the contract. The holder can no longer send.
 2. The issuer's key sends a **full revoke** (clear both authorization flags) on the holder's trustline. This removes
    open sell offers. A contract transaction cannot carry this second operation, so the kit sends two transactions.
-3. The record page reads the trustline flags and shows "complete" or "offers may still be open".
+3. The kit's `watch` reads the trustline flags and reports a freeze whose offers may still be open.
 
 Between steps 1 and 2 there are a few seconds where an open offer can still be taken.
 
@@ -125,12 +127,12 @@ that leave cannot be called back, while a removed offer can be placed again.
 
 | Risk | Plan |
 |---|---|
-| Issuer uses its own key | show it; offer a setup where the issuer account needs two officers (untested) |
-| Only step 1 of a freeze is sent | the record page shows it as incomplete |
+| Issuer uses its own key | the record shows it, from the network's log; a setup where the issuer account needs two officers is not built |
+| Only step 1 of a freeze is sent | `watch` reports it as incomplete; the record does not yet |
 | Case storage expires and is archived | kept 90 days from a change; anyone can renew with `keep_alive` |
 | Holder with zero balance removes and re-adds the token | happens on testnet; reported as a bypass, `refreeze` |
 | Release fails because the trustline is gone | happened on testnet; the case now closes |
-| An expired freeze stays in place until somebody calls `release_expired` | anyone can; the kit and record offer it |
+| An expired freeze stays in place until somebody calls `release_expired` | anyone can; `watch` and the record say so |
 | Two officers enter a fingerprint for an order that does not exist | the contract cannot tell; the record shows who |
 | Two officers release a court-ordered freeze early | the contract cannot check the court; the record shows who |
 | Reviewer never answers | anyone can release the holder after `answer_time`; court orders excepted |
