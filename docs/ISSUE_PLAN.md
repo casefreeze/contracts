@@ -17,15 +17,13 @@ empty modules they need.
 | Testnet check: a re-created trustline when the issuer requires authorization | script it, write what happens | a dated note in `docs/` |
 | Testnet check: a holder with tokens in a liquidity pool | freeze and claw back, write what happens | a dated note in `docs/` |
 
-## Phase 2: kit (6)
+## Phase 2: kit (4)
 
 | Title | Steps | Done when |
 |---|---|---|
 | `verify` command: check a document against a case | one command and tests | says match or no match for the reason, order, appeal or decision |
 | `config` command: who the officers and reviewer are, and the time limits | print what the `config` call returns | example output in README |
 | Take the contract address and RPC server from the environment | read `CASEFREEZE_CONTRACT` and `CASEFREEZE_RPC` | a test shows a flag wins over the variable |
-| `status` command | print open cases and flags | example output in README |
-| `appeal` command | wrap the appeal call | test against a mocked client |
 | Example: a wallet explains a failed send | short script | runs against testnet |
 
 ## Phase 3: record (4)
@@ -44,4 +42,4 @@ empty modules they need.
 | Glossary for non-lawyers | freeze, revoke, clawback, order | linked from README |
 | Walkthrough for a holder | how to check and appeal | follows the real commands |
 
-Total: 19.
+Total: 17.

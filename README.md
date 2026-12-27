@@ -74,13 +74,13 @@ casefreeze freeze --contract C... --holder G... --reason reason.txt --order orde
 This needs `CASEFREEZE_OFFICER_KEY`, `CASEFREEZE_SECOND_KEY` and `CASEFREEZE_ISSUER_KEY`. Officers on two computers
 use [`prepare`, `approve` and `submit`](https://github.com/casefreeze/kit#two-officers-two-computers) instead.
 
-**2. The holder appeals**, signing with their own key. The kit has no command for this yet, so it is the
-[Stellar CLI](https://developers.stellar.org/docs/tools/cli), where `holder` is the holder's identity. `sha256sum`
-prints the fingerprint of the holder's document: the 64 characters before the file name.
+**2. The holder looks up why, and appeals.** `status` needs only the token and the holder's address. It finds the
+contract and the case, and says what the holder can do. `appeal` is signed with the holder's own key, in
+`CASEFREEZE_HOLDER_KEY`.
 
 ```sh
-sha256sum appeal.txt
-stellar contract invoke --id C... --source holder --network testnet --send=yes -- appeal --case_id N --appeal FINGERPRINT
+casefreeze status --asset DEMO:G... --holder G...
+casefreeze appeal --contract C... --case N --appeal appeal.txt
 ```
 
 **3. The reviewer answers**, with `CASEFREEZE_REVIEWER_KEY`. `--reject` says the freeze was wrong: the case closes and
@@ -93,7 +93,8 @@ casefreeze decide --contract C... --case N --holder G... --decision answer.txt -
 **4. Anyone can check it.** The [record](https://github.com/casefreeze/record) reads the cases from the network, with
 no key, and writes [a page](https://casefreeze.github.io/record/case/2/) showing each step and when it happened.
 
-If the reviewer does not answer in time, anyone can release the holder, unless the order is from a court. Nobody but
+If the reviewer does not answer in time, anyone can release the holder with `casefreeze release-late`, unless the
+order is from a court. Nobody but
 the people holding the documents can read them. See
 [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
