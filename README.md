@@ -73,8 +73,9 @@ casefreeze freeze --contract C... --holder G... --reason reason.txt --order orde
 This needs `CASEFREEZE_OFFICER_KEY`, `CASEFREEZE_SECOND_KEY` and `CASEFREEZE_ISSUER_KEY`. Officers on two computers
 use [`prepare`, `approve` and `submit`](https://github.com/casefreeze/kit#two-officers-two-computers) instead.
 
-**2. The holder looks up why, and appeals.** `status` needs only the token and the holder's address. It finds the
-contract and the case, and says what the holder can do. `appeal` is signed with the holder's own key, in
+**2. The holder looks up the case, and appeals.** `status` needs only the token and the holder's address. It finds the
+contract and the case, and says what the holder can do. The reason itself is in the issuer's document: the network has
+only its fingerprint, so the holder asks the issuer for it. `appeal` is signed with the holder's own key, in
 `CASEFREEZE_HOLDER_KEY`.
 
 ```sh
@@ -144,7 +145,7 @@ used CaseFreeze.
 | Repository | What it is | State |
 |---|---|---|
 | [contracts](https://github.com/casefreeze/contracts) | the case rules (Rust) | works on testnet |
-| [kit](https://github.com/casefreeze/kit) | Go command line and watcher for issuers and holders | `setup`, `freeze`, `revoke`, `confirm`, `release`, `decide`, `status`, `appeal`, `release-late` and `watch` work on testnet |
+| [kit](https://github.com/casefreeze/kit) | Go command line and watcher for issuers and holders | `setup`, `freeze`, `revoke`, `confirm`, `release`, `decide`, `status`, `appeal`, `release-late`, `prepare-hand-back` and `watch` work on testnet |
 | [record](https://github.com/casefreeze/record) | public page showing every case and its state | reads every case on testnet; [example cases are online](https://casefreeze.github.io/record/) |
 
 ## Documents

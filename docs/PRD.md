@@ -28,16 +28,16 @@ CaseFreeze: rules, tools and a public record for freezing regulated tokens on St
 
 | Id | Requirement | State |
 |---|---|---|
-| FR-1 | Only named officers can freeze, with a reason fingerprint | done in proof |
-| FR-2 | A second officer is needed to keep a freeze | done in proof |
-| FR-3 | An unconfirmed freeze can be lifted after a limit, and one officer cannot repeat it to get around the limit | done in proof |
-| FR-4 | The holder can appeal; a reviewer who is not an officer answers | done in proof |
-| FR-5 | A freeze also stops tokens already offered for sale | tested by hand, not in a tool |
-| FR-6 | Anyone can list cases and their state without trusting our servers | contract done, record page not started |
-| FR-7 | Going around the contract is visible | done in proof |
+| FR-1 | Only named officers can freeze, with a reason fingerprint | works on testnet |
+| FR-2 | A second officer is needed to keep a freeze | works on testnet |
+| FR-3 | An unconfirmed freeze can be lifted after a limit, and one officer cannot repeat it to get around the limit | works on testnet |
+| FR-4 | The holder can appeal; a reviewer who is not an officer answers | works on testnet |
+| FR-5 | A freeze also stops tokens already offered for sale | works on testnet: the kit's `freeze` sends the second step, which needs the issuer's key |
+| FR-6 | Anyone can list cases and their state without trusting our servers | works on testnet: the [record](https://casefreeze.github.io/record/) is online, and anyone can run the program that makes it |
+| FR-7 | Going around the contract is visible | works on testnet: shown by `watch` and the record |
 | FR-8 | Clawback only under a case that has an order, after a notice period | dropped, 27 December 2026: see [ROADMAP](../ROADMAP.md) 1.5 |
-| FR-9 | The issuer can take the freeze power back, with more than one signature | done in proof |
-| FR-10 | The reviewer cannot overturn a court order | done in proof |
+| FR-9 | The issuer can take the freeze power back, with more than one signature | works on testnet: the kit's `prepare-hand-back` |
+| FR-10 | The reviewer cannot overturn a court order | works on testnet |
 
 ## What it is not
 
@@ -58,8 +58,9 @@ confidential transfers). We make no claim to be first.
 **What would break?** See [ARCHITECTURE.md](ARCHITECTURE.md#what-can-break). The biggest open ones: the issuer's own
 key still works, and a complete freeze takes two transactions.
 
-**What edge cases are we missing?** A holder that is a contract; tokens sitting in a liquidity pool; a reviewer who never answers or
-loses the key; a testnet reset.
+**What edge cases are we missing?** Tokens sitting in a liquidity pool, and wallets people use that are contracts, such
+as passkey wallets: neither is tested. A reviewer who will not act cannot be replaced. A testnet reset removes every
+example. The rest are in [LIMITATIONS.md](LIMITATIONS.md).
 
 **What is overengineered?** For now: an on-chain registry of issuers, voting among reviewers, encrypted case files,
 our own server or database. None is built until a real need shows.
