@@ -153,5 +153,5 @@ Needs Rust, the Stellar CLI and WSL or Linux.
 ```bash
 bash scripts/test.sh          # unit tests
 bash scripts/testnet.sh       # the whole story on testnet with throwaway keys
-bash scripts/break-check.sh   # breaks sixteen rules, one at a time, and expects the tests to notice each
+bash scripts/break-check.sh   # breaks the rules one at a time and expects the tests to notice each
 ```
