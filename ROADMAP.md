@@ -36,7 +36,8 @@ The kit and record repositories have their own.
 
 ## Phase 4: Show and check
 
-- [ ] 4.1 One-command demo and a short video
+- [~] 4.1 One-command demo and a short video: `scripts/demo.sh` in the kit shows a freeze, an appeal and the holder
+      being freed on testnet (27 December 2026). The video is not made
 - [ ] 4.2 Independent security review of the contract
 - [ ] 4.3 Write up what a freeze on Stellar does and does not do
 

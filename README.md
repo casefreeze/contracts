@@ -44,6 +44,9 @@ stateDiagram-v2
 An issuer freezes a holder, the holder appeals, and the reviewer agrees with the holder. It is
 [case 2 on the public record](https://casefreeze.github.io/record/case/2/), made up and run on testnet.
 
+To watch the same story happen, clone this repository and the kit side by side and run `bash scripts/demo.sh` in the
+kit ([what it needs](https://github.com/casefreeze/kit#see-it-in-one-command)).
+
 `casefreeze` is the command line from the [kit](https://github.com/casefreeze/kit):
 run `go run ./cmd/casefreeze` from the kit folder. (The
 [v0.1.0 download](https://github.com/casefreeze/kit/releases/tag/v0.1.0) was made for the contract before 27 December
