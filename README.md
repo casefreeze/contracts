@@ -41,8 +41,9 @@ stateDiagram-v2
 An issuer freezes a holder, the holder appeals, and the reviewer agrees with the holder. It is
 [case 2 on the public record](https://casefreeze.github.io/record/case/2/), made up and run on testnet.
 
-The commands are run from the [kit](https://github.com/casefreeze/kit) folder, where `casefreeze` stands for
-`go run ./cmd/casefreeze`. Each person has only their own keys. `C...` is the contract, `G...` an account and `N` the
+`casefreeze` is the command line from the [kit](https://github.com/casefreeze/kit):
+[download it](https://github.com/casefreeze/kit/releases/tag/v0.1.0), or run `go run ./cmd/casefreeze` from the kit
+folder. Each person has only their own keys. `C...` is the contract, `G...` an account and `N` the
 case number.
 
 **Once, before any freeze: the issuer sets the token up**, naming two or more officers, a reviewer for appeals and the
