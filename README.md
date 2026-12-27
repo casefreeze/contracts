@@ -24,7 +24,7 @@ The issuer hands the freeze power to a contract. From then on, a freeze made thr
   unless the order is from a court.
 - **A way out.** The issuer gets the power back with two officers and the reviewer, once no case is open.
 - **Officers can change.** Two of them, the reviewer and everyone who joins sign. Open cases carry on.
-- **A public record**, including whether the issuer went around the contract with its own key.
+- **A public record** of every case. It does not show yet when the issuer goes around the contract with its own key.
 
 ```mermaid
 stateDiagram-v2
