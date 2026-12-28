@@ -41,16 +41,18 @@ pool ([Stellar docs](https://developers.stellar.org/docs/tokens/control-asset-ac
 ### After the full revoke as well (tested)
 
 - The holder's open offer was removed.
-- The holder could not send the token.
-- The issuer could take tokens back from the frozen account.
+- The holder could not send the token while the trustline stayed revoked. The revoke is on that trustline, not on the
+  account: see [tokens placed elsewhere](#what-a-freeze-does-not-do).
 
 When the freeze was lifted, the holder could send again. **The removed offer did not come back.**
 
 ## What a freeze does not do
 
-- **It does not take the tokens.** Taking them back is a separate act, called clawback. It only works on an account
-  that started holding the token after the issuer switched clawback on
-  ([Stellar docs](https://developers.stellar.org/docs/build/guides/transactions/clawbacks)).
+- **It does not take the tokens.** Neither the freeze nor the full revoke does. Taking them back is a separate act,
+  called clawback, sent with the issuer's own key. It only works on an account that started holding the token after the
+  issuer switched clawback on
+  ([Stellar docs](https://developers.stellar.org/docs/build/guides/transactions/clawbacks)). On such an account the
+  issuer could claw tokens back while it was fully revoked (tested).
 - **It does not end by itself.** It stays until the issuer, or the contract it handed the power to, lifts it.
 - **It does not say why.** The network records that it happened, not the reason, who else agreed, or how the holder can
   object.
