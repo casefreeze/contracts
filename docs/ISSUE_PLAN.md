@@ -40,4 +40,4 @@ empty modules they need.
 |---|---|---|
 | Glossary for non-lawyers | freeze, revoke, clawback, order | linked from README |
 
-Total: 15.
+Total: 14.
