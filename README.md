@@ -1,5 +1,15 @@
 # CaseFreeze: due process for token freezes on Stellar
 
+[![Built for Stellar](https://img.shields.io/badge/built%20for-Stellar-000000?logo=stellar&logoColor=white)](https://stellar.org)
+[![Soroban](https://img.shields.io/badge/smart%20contract-Soroban-7B61FF)](https://developers.stellar.org/docs/build/smart-contracts/overview)
+![Rust](https://img.shields.io/badge/written%20in-Rust-b7410e)
+[![CI](https://github.com/casefreeze/contracts/actions/workflows/ci.yml/badge.svg)](https://github.com/casefreeze/contracts/actions/workflows/ci.yml)
+[![Documentation](https://img.shields.io/badge/read-documentation-blue)](docs/README.md)
+[![Try it](https://img.shields.io/badge/try%20it-in%20your%20browser-brightgreen)](https://casefreeze.github.io/record/try/)
+
+**Documentation:** [All documents](docs/README.md) · [What a freeze does](docs/FREEZES.md) · [Architecture](docs/ARCHITECTURE.md) ·
+[Limitations](docs/LIMITATIONS.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+
 **Built for Stellar.** A Soroban smart contract, written in Rust, that gives the freeze of a Stellar token a reason, a
 second officer, an end and an appeal. Testnet only. Not audited.
 
