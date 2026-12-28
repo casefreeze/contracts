@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/casefreeze/.github/main/profile/logo.svg" alt="CaseFreeze logo" width="80">
+
 # CaseFreeze: due process for token freezes on Stellar
 
 [![Built for Stellar](https://img.shields.io/badge/built%20for-Stellar-000000?logo=stellar&logoColor=white)](https://stellar.org)
