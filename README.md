@@ -40,7 +40,7 @@ The issuer hands the freeze power to a contract. From then on, a freeze made thr
 - **A way out.** The issuer gets the power back with two officers and the reviewer, once no case is open.
 - **Nothing more than freezing.** The contract cannot take a holder's tokens. Its officers, reviewer and time limits
   never change; to change them, the issuer takes the power back and sets up a new contract.
-- **A public record** of every case. It also lists some things the issuer does outside the rules with its own key, as
+- **A public record** of every case opened through one CaseFreeze contract. It also lists some things the issuer does outside the rules with its own key, as
   far as the network's log still shows them: freezing with no case, letting a frozen account go, or taking tokens back.
 
 ```mermaid
