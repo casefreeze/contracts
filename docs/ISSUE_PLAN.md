@@ -16,12 +16,13 @@ empty modules they need.
 | Testnet check: a re-created trustline when the issuer requires authorization | script it, write what happens | a dated note in `docs/` |
 | Testnet check: a holder with tokens in a liquidity pool | freeze, then full revoke, write what happens | a dated note in `docs/` |
 
-## Phase 2: kit (4)
+## Phase 2: kit (5)
 
 | Title | Steps | Done when |
 |---|---|---|
 | `verify` command: check a document against a case | one command and tests | says match or no match for the reason, order, appeal or decision |
 | `config` command: who the officers and reviewer are, and the time limits | print what the `config` call returns | example output in README |
+| `refreeze` command: an officer applies an open case again | one command and tests | runs on testnet against a holder who added the trustline back |
 | Take the contract address and RPC server from the environment | read `CASEFREEZE_CONTRACT` and `CASEFREEZE_RPC` | a test shows a flag wins over the variable |
 | Example: a wallet explains a failed send | short script | runs against testnet |
 
@@ -40,4 +41,4 @@ empty modules they need.
 |---|---|---|
 | Glossary for non-lawyers | freeze, revoke, clawback, order | linked from README |
 
-Total: 14.
+Total: 15.

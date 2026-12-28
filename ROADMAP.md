@@ -52,3 +52,11 @@ The kit and record repositories have their own.
       2026)
 
 (Phases 2 and 3 are the kit and the record.)
+
+## Next
+
+Planned, not started. Details are in the [planned issues](docs/ISSUE_PLAN.md).
+
+- [ ] Run on testnet what a freeze does to a holder with tokens in a liquidity pool
+- [ ] Run on testnet whether an issuer that approves new trustlines closes the delete-and-add-back route
+- [ ] An independent security review of the contract (4.2)
