@@ -1,10 +1,18 @@
 # Limitations of what exists today
 
+- **A freeze is not a guarantee that tokens cannot move.** A case records and applies the issuer's authorization on one
+  account. It does not reach tokens the holder placed elsewhere before the freeze, such as in a claimable balance. On
+  testnet on 28 December 2026, with an issuer that did not require approval for new trustlines, a holder under an open
+  and fully revoked case
+  [removed the trustline, added it back, claimed 100 tokens and paid them on](https://stellar.expert/explorer/testnet/tx/b7bd5db955d6f880272f3b40610c12c6c65e0f9bcc785237b4d90986f6806778)
+  in one transaction. `refreeze` comes after the tokens have left.
+- **The record does not follow tokens.** It does not show tokens leaving an account while its case is open, or a
+  trustline that was removed and added again.
 - **A contract freeze leaves open sell offers.** Documented Stellar behaviour. 10 tokens sold from a frozen test
   account. A full revoke by the issuer's key removes them; the contract cannot do that itself.
 - **The issuer's own key still works.** The contract only detects an unfreeze, and only while a case is open. If the
   issuer has switched clawback on for its account, it can also take a holder's tokens with that key, outside any case.
-  The record shows both; nothing here prevents them.
+  The record lists both, as far as the network's log still shows them; nothing here prevents them.
 - **A silent reviewer releases the holder** after the answer time, unless the order is from a court. That is meant to
   protect holders, and it means an issuer has to choose a reviewer who will be there. Somebody still has to send
   `release_unanswered`: nothing runs on a timer.
@@ -16,7 +24,7 @@
   therefore never change its officers.
 - **An empty trustline can be deleted and re-added** while frozen, and the new one is not frozen. Nothing stops it
   by itself: an officer has to call `refreeze`. An issuer that requires authorization for new trustlines would likely
-  close this (not tested).
+  close this (not tested), as long as it does not then approve the new one.
 - **A won appeal protects for a set time only** (the cooldown), and not against a court order. Officers can mark any
   order as from a court. The record shows that they did; the contract cannot check it.
 - **Officers are trusted.** Two of them can freeze with a made-up order, or release a real court order early. The

@@ -46,5 +46,7 @@ The kit and record repositories have their own.
 - [ ] 4.2 Independent security review of the contract
 - [x] 4.3 Write up what a freeze on Stellar does and does not do: [docs/FREEZES.md](docs/FREEZES.md), with
       `scripts/freeze-facts.sh` to check it on testnet (27 December 2026)
+- [x] 4.4 Say what a freeze does not stop, after a testnet run in which tokens moved while a case was open
+      (28 December 2026)
 
 (Phases 2 and 3 are the kit and the record.)

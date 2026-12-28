@@ -9,7 +9,7 @@
 
 ## The problem
 
-An issuer of a regulated token on Stellar can stop a holder from moving their money with one signed transaction.
+An issuer of a regulated token on Stellar can freeze a holder's money with one signed transaction.
 The network records that it happened. It does not record why, who else agreed, when it ends, or how the holder can
 object. A holder frozen by mistake can only send an email and wait.
 
@@ -27,8 +27,8 @@ The issuer hands the freeze power to a contract. From then on, a freeze made thr
 - **A way out.** The issuer gets the power back with two officers and the reviewer, once no case is open.
 - **Nothing more than freezing.** The contract cannot take a holder's tokens. Its officers, reviewer and time limits
   never change; to change them, the issuer takes the power back and sets up a new contract.
-- **A public record** of every case, and of what the issuer does around the rules with its own key: freezing with no
-  case, letting a frozen account go, or taking tokens back.
+- **A public record** of every case. It also lists some things the issuer does outside the rules with its own key, as
+  far as the network's log still shows them: freezing with no case, letting a frozen account go, or taking tokens back.
 
 ```mermaid
 stateDiagram-v2
@@ -64,7 +64,8 @@ casefreeze setup --asset DEMO --officers G...,G...,G... --reviewer G... --wasm c
 ```
 
 **1. Two officers freeze the holder.** They give a reason and attach an order. The documents stay with the issuer; only
-their fingerprints go on the network. From now on the holder cannot send the token.
+their fingerprints go on the network. From now on the tokens in the holder's account cannot be sent. That does not
+cover every route: see [what a freeze does not stop](#what-a-freeze-does-not-stop).
 
 ```sh
 casefreeze freeze --contract C... --holder G... --reason reason.txt --order order.txt
@@ -127,15 +128,24 @@ Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the c
 | The issuer sets up a new contract with other officers | a new officer could freeze, one who was left out could not act, and the old cases could still be read |
 | Reading the cases | every one counted; closed ones say how they ended |
 
-## Two things worth knowing about Stellar freezes
+## What a freeze does not stop
 
-A freeze made through Stellar's asset contract leaves the holder's **existing sell offers open**. In the test, 10
-tokens sold from a frozen account. A second step by the issuer (a full revoke) removed the offer, and the case could
-still be released afterwards. The kit's `freeze` does both.
+A case records who froze an account and why, and applies the issuer's authorization to that account. **It is not a
+guarantee that a holder cannot move tokens by any route.**
 
-A frozen holder with no balance can also **delete the trustline and add it back**, and the new one is not frozen.
-The contract lets an officer apply the case again, and reports the holder as going around it until then. See
-[docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+- A freeze made through Stellar's asset contract leaves the holder's **existing sell offers open**. In the test, 10
+  tokens sold from a frozen account. A second step by the issuer (a full revoke) removed the offer, and the case could
+  still be released afterwards. The kit's `freeze` does both.
+- A frozen holder with no balance can **delete the trustline and add it back**, and the new one is not frozen if the
+  issuer does not require approval for new trustlines. The contract lets an officer apply the case again, which does
+  not undo anything done in between.
+- So **tokens placed elsewhere before the freeze can still move**. On testnet on 28 December 2026, a holder under an
+  open and fully revoked case sent on 100 tokens from a claimable balance made before the freeze, in
+  [one transaction](https://stellar.expert/explorer/testnet/tx/b7bd5db955d6f880272f3b40610c12c6c65e0f9bcc785237b4d90986f6806778)
+  that removed the trustline, added it back, claimed and paid. The record does not show this kind of movement.
+- Liquidity pools were not tested.
+
+See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 [What a freeze on Stellar does, and does not do](docs/FREEZES.md) gives the whole picture, for people who have never
 used CaseFreeze.

@@ -56,6 +56,9 @@ When the freeze was lifted, the holder could send again. **The removed offer did
   object.
 - **It does not always stay.** A frozen holder with no balance could delete the token's line and add it back, and the
   new one was not frozen (tested). An issuer that requires approval for new lines would likely close this (not tested).
+- **It does not reach tokens placed elsewhere.** A holder under a full revoke removed the empty line, added it back,
+  claimed 100 tokens from a claimable balance made before the freeze and sent them on, in one transaction (tested; the
+  issuer did not require approval for new lines). So a freeze is not a guarantee that tokens cannot move.
 
 ## Holders that are contracts
 
@@ -80,4 +83,6 @@ bash scripts/freeze-facts.sh
 It makes throwaway testnet accounts and a test token, tries each row above and stops if any result differs. It needs
 the Stellar CLI, curl, python3, and Linux or WSL. Last run: 27 December 2026. The results for a deleted line and for
 contract holders come from [`scripts/testnet.sh`](../scripts/testnet.sh) and the kit's
-[`testnet-holder.sh`](https://github.com/casefreeze/kit/blob/main/scripts/testnet-holder.sh).
+[`testnet-holder.sh`](https://github.com/casefreeze/kit/blob/main/scripts/testnet-holder.sh). The result for tokens
+placed elsewhere comes from a one-off run on 28 December 2026
+([transaction](https://stellar.expert/explorer/testnet/tx/b7bd5db955d6f880272f3b40610c12c6c65e0f9bcc785237b4d90986f6806778)).
