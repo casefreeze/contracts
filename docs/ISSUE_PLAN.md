@@ -34,11 +34,10 @@ empty modules they need.
 | Empty list and stale page | say so when there are no cases, or when the page is over a day old | both visible in tests |
 | Keyboard and screen reader pass on the case page | fix what the check finds | no serious findings |
 
-## Phase 4: show (2)
+## Phase 4: show (1)
 
 | Title | Steps | Done when |
 |---|---|---|
 | Glossary for non-lawyers | freeze, revoke, clawback, order | linked from README |
-| Walkthrough for a holder | how to check and appeal | follows the real commands |
 
-Total: 16.
+Total: 15.
