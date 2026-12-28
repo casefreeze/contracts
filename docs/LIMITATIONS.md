@@ -23,7 +23,7 @@
   token's own issuer, and refuses when nobody can sign for that account. An issuer that locks its account can
   therefore never change its officers.
 - **An empty trustline can be deleted and re-added** while frozen, and the new one is not frozen. Nothing stops it
-  by itself: an officer has to call `refreeze`. An issuer that requires authorization for new trustlines would likely
+  by itself: `watch` and the record report it, and an officer has to call `refreeze` once it is back. An issuer that requires authorization for new trustlines would likely
   close this (not tested), as long as it does not then approve the new one.
 - **A won appeal protects for a set time only** (the cooldown), and not against a court order. Officers can mark any
   order as from a court. The record shows that they did; the contract cannot check it.

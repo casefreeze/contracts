@@ -94,17 +94,20 @@ uphold the freeze, and an officer cannot apply it again.
   cases, take the admin role back with `hand_back`, and set up a new contract. The old cases stay readable in the old
   one. A won appeal does not protect the holder in the new one.
 - **Take tokens.** There is no call for it. An issuer whose account has clawback switched on can still take tokens
-  back with its own key. That is outside every rule here, and the record shows it.
+  back with its own key. That is outside every rule here. The record lists it if a reading is made
+  while the network's log still holds it.
 
 Both were built, then taken out on 27 December 2026 ([ROADMAP](../ROADMAP.md) 1.5 and 1.6). Error numbers 15 to 18
 belonged to them and are not used again.
 
 ## A complete freeze
 
-1. `freeze` on the contract. The tokens in the holder's account can no longer be sent.
+1. `freeze` on the contract. While the trustline stays frozen, the holder cannot send the tokens in it, but offers they
+   made earlier can still sell them.
 2. The issuer's key sends a **full revoke** (clear both authorization flags) on the holder's trustline. This removes
    open sell offers. A contract transaction cannot carry this second operation, so the kit sends two transactions.
-3. The kit's `watch` reads the trustline flags and reports a freeze whose offers may still be open.
+3. The kit's `watch` reads the holder's trustline and reports a freeze whose offers may still be open, a holder who can
+   send, and a holder who has deleted the trustline.
 
 Between steps 1 and 2 there are a few seconds where an open offer can still be taken.
 
@@ -116,10 +119,10 @@ that leave cannot be called back, while a removed offer can be placed again.
 
 | Risk | Plan |
 |---|---|
-| Issuer uses its own key | the record shows it, from the network's log; a setup where the issuer account needs two officers is not built |
+| Issuer uses its own key | the record shows some of it, from what the network's log still holds; a setup where the issuer account needs two officers is not built |
 | Only step 1 of a freeze is sent | `watch` and the record both say the freeze is not complete |
 | Case storage expires and is archived | kept 90 days from a change; anyone can renew with `keep_alive` |
-| Holder with zero balance removes and re-adds the token | happens on testnet; reported as a bypass, `refreeze` |
+| Holder with zero balance removes and re-adds the token | happens on testnet; `watch` reports the missing trustline, then a bypass once it is back: `refreeze` |
 | Holder then brings back tokens placed elsewhere and sends them | not prevented; run on testnet, see [LIMITATIONS.md](LIMITATIONS.md) |
 | Release fails because the trustline is gone | happened on testnet; the case now closes |
 | An expired freeze stays in place until somebody calls `release_expired` | anyone can; `watch` and the record say so |

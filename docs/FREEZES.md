@@ -73,7 +73,8 @@ contracts, not with a wallet people use. Liquidity pools were not tested at all.
 
 CaseFreeze puts the freeze power in a contract. A freeze then has a reason, needs a second officer to stay, lifts if
 nobody confirms it, can be appealed and has a public page. It does not change what a freeze can do on the network. The
-issuer's own key still works: an unfreeze made with it while a case is open shows on the record, but nothing stops it.
+issuer's own key still works, and nothing here stops it. While an account with an open case can send again, the record
+says so.
 CaseFreeze runs on testnet only and has not been audited. See [LIMITATIONS.md](LIMITATIONS.md).
 
 ## Check it yourself

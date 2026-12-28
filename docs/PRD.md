@@ -11,7 +11,7 @@ CaseFreeze: rules, tools and a public record for freezing regulated tokens on St
 | Issuer's compliance team (small tokenised funds, smaller stablecoin issuers) | act fast, show later that they followed their own rules |
 | Holder | know why, know how to object, know when it ends |
 | Wallet or app support | tell a user why a transfer fails |
-| Investor or auditor looking at an asset | see how often the issuer freezes and whether it goes around its rules |
+| Investor or auditor looking at an asset | see how often the issuer freezes, and what can be seen of it going around its rules |
 
 **No issuer has asked for this.** That is the biggest open question, and nothing here should claim otherwise.
 
@@ -48,7 +48,7 @@ only. None of them has any link to CaseFreeze.
 | FR-4 | The holder can appeal; a reviewer who is not an officer answers | works on testnet |
 | FR-5 | A freeze also stops tokens already offered for sale | works on testnet: the kit's `freeze` sends the second step, which needs the issuer's key |
 | FR-6 | Anyone can list cases and their state without trusting our servers | works on testnet: the [record](https://casefreeze.github.io/record/) is online, and anyone can run the program that makes it |
-| FR-7 | Going around the contract is visible | works on testnet: shown by `watch` and the record |
+| FR-7 | Some ways of going around the contract can be seen | works on testnet: `watch` and the record say when a holder under an open case can send or has deleted the trustline, and the record lists some things done with the issuer's key, as far as the network's log still shows them. Where tokens went is not followed |
 | FR-8 | Clawback only under a case that has an order, after a notice period | dropped, 27 December 2026: see [ROADMAP](../ROADMAP.md) 1.5 |
 | FR-9 | The issuer can take the freeze power back, with more than one signature | works on testnet: the kit's `prepare-hand-back` |
 | FR-10 | The reviewer cannot overturn a court order | works on testnet |

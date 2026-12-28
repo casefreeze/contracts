@@ -48,5 +48,7 @@ The kit and record repositories have their own.
       `scripts/freeze-facts.sh` to check it on testnet (27 December 2026)
 - [x] 4.4 Say what a freeze does not stop, after a testnet run in which tokens moved while a case was open
       (28 December 2026)
+- [x] 4.5 Say no more than was checked: what a freeze stops, and what `watch` and the record can see (28 December
+      2026)
 
 (Phases 2 and 3 are the kit and the record.)

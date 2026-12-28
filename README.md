@@ -77,8 +77,8 @@ casefreeze setup --asset DEMO --officers G...,G...,G... --reviewer G... --wasm c
 ```
 
 **1. Two officers freeze the holder.** They give a reason and attach an order. The documents stay with the issuer; only
-their fingerprints go on the network. From now on the tokens in the holder's account cannot be sent. That does not
-cover every route: see [what a freeze does not stop](#what-a-freeze-does-not-stop).
+their fingerprints go on the network. While the trustline stays frozen, the holder cannot send the tokens in it. That
+does not cover every route: see [what a freeze does not stop](#what-a-freeze-does-not-stop).
 
 ```sh
 casefreeze freeze --contract C... --holder G... --reason reason.txt --order order.txt
@@ -169,7 +169,7 @@ used CaseFreeze.
 |---|---|---|
 | [contracts](https://github.com/casefreeze/contracts) | the case rules (Rust) | works on testnet |
 | [kit](https://github.com/casefreeze/kit) | Go command line and watcher for issuers and holders | `setup`, `freeze`, `revoke`, `confirm`, `release`, `decide`, `status`, `appeal`, `release-late`, `prepare-hand-back` and `watch` work on testnet |
-| [record](https://github.com/casefreeze/record) | public page showing every case and its state | reads every case on testnet; [example cases are online](https://casefreeze.github.io/record/) |
+| [record](https://github.com/casefreeze/record) | public page showing the cases of one CaseFreeze contract | reads them from testnet; [example cases are online](https://casefreeze.github.io/record/) |
 
 ## Documents
 
