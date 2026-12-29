@@ -2,6 +2,7 @@
 
 mod appeals;
 mod contracts;
+mod events;
 mod handback;
 mod limits;
 mod records;
