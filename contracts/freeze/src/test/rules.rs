@@ -167,3 +167,31 @@ fn a_bad_setup_is_refused() {
     assert!(!made(pair.clone(), c.clone(), WINDOW, 0, ANSWER));
     assert!(!made(pair, c, WINDOW, COOLDOWN, 0));
 }
+
+/// Releasing a case unfreezes its holder when no other case is open, and a closed case is not counted
+/// as open. So a call that accepted one could lift a freeze it has nothing to do with.
+#[test]
+fn a_closed_case_cannot_be_used_to_lift_another_freeze() {
+    let w = world();
+    let closed = w.freeze_with_order(false);
+    w.rules.appeal(&closed, &hash(&w.env, 3));
+    w.rules.release(&w.one, &w.two, &closed);
+    w.freeze_with_order(true);
+    w.wait(ANSWER);
+
+    refused(
+        w.rules.try_release(&w.one, &w.two, &closed),
+        Error::CaseClosed,
+    );
+    refused(w.rules.try_withdraw(&w.one, &closed), Error::CaseClosed);
+    refused(
+        w.rules.try_decide(&closed, &false, &hash(&w.env, 4)),
+        Error::CaseClosed,
+    );
+    w.env.set_auths(&[]); // the last one needs no signature at all
+    refused(w.rules.try_release_unanswered(&closed), Error::CaseClosed);
+    w.env.mock_all_auths();
+
+    assert!(!w.can_send());
+    assert_eq!(w.rules.open_cases(&w.holder), 1);
+}
