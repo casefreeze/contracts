@@ -234,3 +234,14 @@ fn the_reviewers_time_starts_once_there_is_an_order() {
     w.rules.release_unanswered(&case);
     assert!(w.can_send());
 }
+
+#[test]
+fn releasing_a_court_order_protects_nobody() {
+    let w = world();
+    let case = w.freeze_with_order(true);
+    w.appeal(case);
+    w.rules.release(&w.one, &w.two, &case);
+    // Had this been any other order, the unanswered appeal would now stop one officer.
+    w.freeze();
+    assert!(!w.can_send());
+}
