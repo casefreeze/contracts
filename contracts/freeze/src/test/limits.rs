@@ -114,3 +114,19 @@ fn one_officer_cannot_withdraw_a_freeze_that_has_an_order() {
     );
     assert!(!w.can_send());
 }
+
+#[test]
+fn each_holder_is_frozen_on_their_own() {
+    let w = world();
+    let first = w.freeze();
+    // One holder's window and cooldown do not stand in the way of freezing another.
+    let second = w.rules.freeze(&w.one, &w.other, &hash(&w.env, 1));
+    assert!(!w.admin.authorized(&w.holder) && !w.admin.authorized(&w.other));
+    assert_eq!(w.rules.open_cases(&w.holder), 1);
+    assert_eq!(w.rules.open_cases(&w.other), 1);
+
+    w.rules.withdraw(&w.one, &first);
+    assert!(w.admin.authorized(&w.holder));
+    assert!(!w.admin.authorized(&w.other));
+    assert_eq!(w.rules.case(&second).ending, Ending::Open);
+}
