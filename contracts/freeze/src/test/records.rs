@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::cases::KEEP_FOR;
-use soroban_sdk::testutils::storage::Persistent as _;
+use soroban_sdk::testutils::storage::{Instance as _, Persistent as _};
 
 const DAY: u32 = 17_280;
 
@@ -88,4 +88,33 @@ fn a_change_keeps_the_case_and_anyone_can_renew_it() {
     w.env.set_auths(&[]); // nobody signs
     w.rules.keep_alive(&case);
     assert_eq!(w.kept_for(case), KEEP_FOR);
+}
+
+#[test]
+fn everything_a_case_relies_on_is_kept() {
+    let w = world();
+    let case = w.freeze();
+    // The case, what is remembered about its holder, and the contract itself.
+    let kept = || {
+        w.env.as_contract(&w.rules.address, || {
+            let storage = w.env.storage();
+            [
+                storage.persistent().get_ttl(&Key::Case(case)),
+                storage
+                    .persistent()
+                    .get_ttl(&Key::Standing(w.holder.clone())),
+                storage.instance().get_ttl(),
+            ]
+        })
+    };
+    assert_eq!(kept(), [KEEP_FOR; 3]);
+    let blocked = w.env.as_contract(&w.rules.address, || {
+        let key = Key::BlockedUntil(w.holder.clone());
+        w.env.storage().persistent().get_ttl(&key)
+    });
+    assert_eq!(blocked, KEEP_FOR);
+
+    w.pass_days(40);
+    w.rules.keep_alive(&case);
+    assert_eq!(kept(), [KEEP_FOR; 3]);
 }
