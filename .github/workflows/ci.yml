@@ -32,8 +32,9 @@ jobs:
 
   roadmap:
     name: Roadmap updated
-    # The first push of a branch has no earlier commit to compare with.
-    if: github.event.before != '0000000000000000000000000000000000000000'
+    # The first push of a branch has no earlier commit to compare with. A pull request is always checked: it has no
+    # "before", which GitHub would read as equal to that row of zeros and skip the job.
+    if: github.event_name == 'pull_request' || github.event.before != '0000000000000000000000000000000000000000'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
