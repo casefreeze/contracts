@@ -9,6 +9,9 @@
   trustline that was removed and added again.
 - **A contract freeze leaves open sell offers.** Documented Stellar behaviour. 10 tokens sold from a frozen test
   account. A full revoke by the issuer's key removes them; the contract cannot do that itself.
+- **A contract freeze leaves tokens in a liquidity pool for sale.** On testnet another account bought from the pool,
+  and the frozen holder took their share out, XLM included. A full revoke takes the holder out of the pool and parks
+  their tokens where they cannot claim them until released ([the test](LIQUIDITY_POOLS.md)).
 - **The issuer's own key still works.** The contract only detects an unfreeze, and only while a case is open. If the
   issuer has switched clawback on for its account, it can also take a holder's tokens with that key, outside any case.
   The record lists both, as far as the network's log still shows them; nothing here prevents them.
@@ -73,6 +76,6 @@
   vault, can appeal only if its own code calls `appeal`; one that cannot has no appeal at all.
 - Contract holders were tested with two small test contracts (unit tests, and testnet on 26 and 27 December 2026),
   **not with a passkey wallet or any wallet people use**.
-- Not tested at all: liquidity pools.
+- Pools run by contracts were not tested. Only Stellar's own liquidity pools were.
 - A deleted trustline is checked on testnet only; the unit tests cannot reproduce it.
 - Not audited.

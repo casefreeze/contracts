@@ -115,7 +115,7 @@ belonged to them and are not used again.
 Between steps 1 and 2 there are a few seconds where an open offer can still be taken, and an empty line deleted.
 
 A full revoke is harsher than a freeze: it also pulls the holder out of liquidity pools (documented Stellar
-behaviour, not tested by us), and releasing the case does not put offers back. We still do it at once, because tokens
+behaviour, [tested on testnet](LIQUIDITY_POOLS.md)), and releasing the case does not put offers back. We still do it at once, because tokens
 that leave cannot be called back, while a removed offer can be placed again.
 
 ## What can break

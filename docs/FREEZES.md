@@ -31,16 +31,21 @@ Stellar has a lighter and a heavier one, and the difference matters.
 | Put the token in a claimable balance | refused |
 | Delete the holder's line for the token while it has a balance | refused, as for any account |
 | Send XLM, as the holder | allowed |
+| **Buy tokens the holder put in a liquidity pool** | **allowed** |
 | **Buy from a sale the holder offered before the freeze** | **allowed: 10 tokens left the frozen account** |
 
-So this freeze is not complete by itself. Anything already offered for sale can still be bought.
+So this freeze is not complete by itself. Anything already offered for sale, or put in a liquidity pool, can still be
+bought.
 
-Stellar also documents that in this state a holder can cancel their offers and take their tokens out of a liquidity
-pool ([Stellar docs](https://developers.stellar.org/docs/tokens/control-asset-access)).
+In this state a holder can also take their share out of a liquidity pool (tested, [pools](LIQUIDITY_POOLS.md)). Stellar
+documents that they can cancel their offers
+([Stellar docs](https://developers.stellar.org/docs/tokens/control-asset-access)).
 
 ### After the full revoke as well (tested)
 
 - The holder's open offer was removed.
+- A holder in a liquidity pool was taken out of it, and could not claim the tokens while the freeze stood
+  ([pools](LIQUIDITY_POOLS.md)).
 - The holder could not send the token while the trustline stayed revoked. The revoke is on that trustline, not on the
   account: see [tokens placed elsewhere](#what-a-freeze-does-not-do).
 
@@ -72,7 +77,7 @@ When the freeze was lifted, the holder could send again. **The removed offer did
 A contract that holds the token, such as a shared vault, is frozen both ways: it cannot send or receive, and whatever
 it holds for other people is frozen with it. A smart wallet that checks its owner's signature can still sign an
 appeal under CaseFreeze, because the freeze is on the tokens and not on the wallet. We tested this with two small test
-contracts, not with a wallet people use. Liquidity pools were not tested at all.
+contracts, not with a wallet people use. Pools run by contracts were not tested.
 
 ## What CaseFreeze adds, and what it cannot
 

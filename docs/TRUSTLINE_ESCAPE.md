@@ -78,7 +78,7 @@ What it does not cover:
 
 ## Not tried
 
-- Liquidity pools.
+- A holder in a liquidity pool, with this route. What a freeze does to pools is [tested separately](LIQUIDITY_POOLS.md).
 - A holder that is a contract.
 - A fifth step that deletes the line again after paying, which would leave nothing for `bypassed` to see.
 

@@ -28,12 +28,14 @@ officers, its reviewer or its time limits.
 
 - **That the tokens cannot move.** The freeze is a setting on the holder's line for the token:
   - offers the holder made earlier still sell, until the issuer's key sends a full revoke;
+  - tokens the holder put in a liquidity pool can still be bought from it, until that same full revoke
+    ([test](LIQUIDITY_POOLS.md));
   - tokens put elsewhere before the freeze are not in the line, and a second person named on a claimable balance can
     take them;
   - a holder with an empty line can delete it and add it back, until the kit's second transaction has left
     0.0000001 of the token on it, or unless the issuer approves new lines by hand
     ([test report](TRUSTLINE_ESCAPE.md));
-  - liquidity pools, burning, and spending approvals given before the freeze were not tested.
+  - pools run by contracts, burning, and spending approvals given before the freeze were not tested.
 - **That anything happens on time.** An expired or unanswered freeze stays until somebody calls to release it.
 - **That the issuer stays out.** The issuer's own key can still unfreeze, fully revoke, approve new lines and, if
   clawback was switched on, take tokens.
@@ -47,7 +49,7 @@ officers, its reviewer or its time limits.
 | Action | Done by |
 |---|---|
 | Stop the holder sending and receiving | the contract |
-| Remove the holder's open offers (full revoke) | the issuer's key. The kit sends it after the freeze, as a second transaction |
+| Remove the holder's open offers and take them out of liquidity pools (full revoke) | the issuer's key. The kit sends it after the freeze, as a second transaction |
 | Stop an empty line being deleted | the issuer's key, by paying 0.0000001 of the token onto it. The kit does this in the same second transaction (not in v0.1.0) |
 | Let the token be frozen at all (`revocable`) | the issuer's account. The kit's `setup` switches it on |
 | Require approval for new lines (`auth_required`) | the issuer's account, by choice. Nothing here sets or checks it |

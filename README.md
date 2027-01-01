@@ -163,7 +163,8 @@ guarantee that a holder cannot move tokens by any route.** What is and is not pr
 - With an issuer that **approves new trustlines by hand**, the same transaction was refused. That setting does not
   cover a second claimant, and the contract does not enforce it:
   [the test report](docs/TRUSTLINE_ESCAPE.md).
-- Liquidity pools were not tested.
+- Tokens the holder put in a **liquidity pool** can still be bought after the contract's freeze. The issuer's full
+  revoke takes the holder out of the pool. [The test](docs/LIQUIDITY_POOLS.md).
 
 See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
@@ -186,7 +187,7 @@ transaction that uses it. From day 30 anyone can renew a case with `keep_alive`;
 
 ## Documents
 
-[What is guaranteed](docs/GUARANTEES.md) · [What a freeze does](docs/FREEZES.md) · [Trustline test](docs/TRUSTLINE_ESCAPE.md) · [Product](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) ·
+[What is guaranteed](docs/GUARANTEES.md) · [What a freeze does](docs/FREEZES.md) · [Trustline test](docs/TRUSTLINE_ESCAPE.md) · [Pool test](docs/LIQUIDITY_POOLS.md) · [Product](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) ·
 [Essentials](docs/ARCHITECTURE_ESSENTIALS.md) · [Structure](docs/project_structure.md) ·
 [Limitations](docs/LIMITATIONS.md) · [Roadmap](ROADMAP.md) · [Planned issues](docs/ISSUE_PLAN.md) ·
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

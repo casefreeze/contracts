@@ -13,6 +13,7 @@ Stellar token a reason, a second officer, an end and an appeal. Testnet only. No
 | [What a freeze on Stellar does, and does not do](FREEZES.md) | what Stellar itself allows, with no CaseFreeze knowledge needed |
 | [The project](../README.md) | the problem, the case rules and one case from start to finish |
 | [Limitations](LIMITATIONS.md) | what CaseFreeze does not stop or has not tested |
+| [Tokens in a liquidity pool](LIQUIDITY_POOLS.md) | what a freeze does to them, tested on testnet |
 
 ## Use it
 

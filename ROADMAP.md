@@ -64,6 +64,9 @@ The kit and record repositories have their own.
 - [x] 4.11 Test what happens as a case's storage runs out, and write down the limits: renewing early does nothing, an
       archived case reads the same and is still in force, and anyone can bring it back (unit tests in the Soroban test
       environment, 1 January 2027; no case has been archived on a real network)
+- [x] 4.12 Run on testnet what a freeze does to a holder with tokens in a liquidity pool. The contract's freeze alone
+      leaves them for sale; the full revoke takes the holder out of the pool
+      ([docs/LIQUIDITY_POOLS.md](docs/LIQUIDITY_POOLS.md), 1 January 2027)
 
 (Phases 2 and 3 are the kit and the record.)
 
@@ -71,5 +74,4 @@ The kit and record repositories have their own.
 
 Planned, not started. Details are in the [planned issues](docs/ISSUE_PLAN.md).
 
-- [ ] Run on testnet what a freeze does to a holder with tokens in a liquidity pool
 - [ ] An independent security review of the contract (4.2)

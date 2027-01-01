@@ -72,8 +72,8 @@ confidential transfers). We make no claim to be first.
 **What would break?** See [ARCHITECTURE.md](ARCHITECTURE.md#what-can-break). The biggest open ones: the issuer's own
 key still works, and a complete freeze takes two transactions.
 
-**What edge cases are we missing?** Tokens sitting in a liquidity pool, and wallets people use that are contracts, such
-as passkey wallets: neither is tested. A reviewer who will not act cannot be replaced. A testnet reset removes every
+**What edge cases are we missing?** Wallets people use that are contracts, such as passkey wallets, and pools run by
+contracts: neither is tested. A reviewer who will not act cannot be replaced. A testnet reset removes every
 example. The rest are in [LIMITATIONS.md](LIMITATIONS.md).
 
 **What is overengineered?** For now: an on-chain registry of issuers, voting among reviewers, encrypted case files,
