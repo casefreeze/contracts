@@ -67,8 +67,9 @@ run `go run ./cmd/casefreeze` from the kit folder. (The
 2026.) Each person has only their own keys. `C...` is the contract, `G...` an account and `N` the
 case number.
 
-**Once, before any freeze: the issuer sets the token up**, naming at least three officers, a reviewer for appeals and the
-time limits. `casefreeze.wasm` is this repository built with `stellar contract build`, and the issuer's key is in
+**Once, before any freeze: the issuer sets the token up**, naming the officers, a reviewer for appeals and the time
+limits. Name three officers or more: two is the least the contract takes, and with two, one lost key can leave a case
+stuck. `casefreeze.wasm` is this repository built with `stellar contract build`, and the issuer's key is in
 `CASEFREEZE_ISSUER_KEY`.
 
 ```sh
@@ -165,6 +166,8 @@ guarantee that a holder cannot move tokens by any route.** What is and is not pr
   [the test report](docs/TRUSTLINE_ESCAPE.md).
 - Tokens the holder put in a **liquidity pool** can still be bought after the contract's freeze. The issuer's full
   revoke takes the holder out of the pool. [The test](docs/LIQUIDITY_POOLS.md).
+- **Closing the last case authorizes the account again**, even if the issuer stopped it with its own key for a separate
+  reason while the case was open. The contract cannot tell the two apart, so the issuer has to stop it again.
 
 See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 

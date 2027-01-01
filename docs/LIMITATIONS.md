@@ -15,6 +15,13 @@
 - **The issuer's own key still works.** The contract only detects an unfreeze, and only while a case is open. If the
   issuer has switched clawback on for its account, it can also take a holder's tokens with that key, outside any case.
   The record lists both, as far as the network's log still shows them; nothing here prevents them.
+- **A release also undoes a freeze the issuer made itself while a case was open.** The contract can only read whether
+  an account is authorized, not who stopped it, and the full revoke that finishes a freeze is the same operation as a
+  revoke the issuer sends for a reason of its own. So when the last case closes, whether by officers, an appeal or a
+  time limit, the contract authorizes the account again. On testnet a holder the issuer had fully revoked could pay
+  again once two officers released the case. An issuer with a separate reason has to stop the account again after the
+  case closes. An account that was already stopped before it had any open case cannot have one opened, so that freeze
+  is left alone.
 - **A silent reviewer releases the holder** after the answer time, unless the order is from a court. That is meant to
   protect holders, and it means an issuer has to choose a reviewer who will be there. Somebody still has to send
   `release_unanswered`: nothing runs on a timer.

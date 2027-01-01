@@ -39,6 +39,8 @@ officers, its reviewer or its time limits.
 - **That anything happens on time.** An expired or unanswered freeze stays until somebody calls to release it.
 - **That the issuer stays out.** The issuer's own key can still unfreeze, fully revoke, approve new lines and, if
   clawback was switched on, take tokens.
+- **That the issuer's own freeze outlasts a case.** Closing the last case authorizes the account again, even if the
+  issuer stopped it for a separate reason while the case was open ([why](LIMITATIONS.md)).
 - **That the paper is real.** The contract stores a fingerprint. It cannot check the order, whether it is from a court,
   or whether two officers are two people. Two officers can release any open case, a court-ordered one included.
 - **That `bypassed` catches everything.** It answers true only while a case is open and the holder is authorized right
