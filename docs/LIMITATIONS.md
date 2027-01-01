@@ -38,8 +38,15 @@
 - **Officers are trusted.** Two of them can freeze with a made-up order, or release a real court order early. The
   contract records who did it; it cannot check the paper.
 - **Expiry is not automatic.** An unconfirmed freeze stays until somebody calls `release_expired`.
-- A case is kept 90 days from its last renewal. After that it is archived (it can be restored, it is not lost), and
-  nothing renews it automatically yet.
+- **Nothing renews a case by itself.** Each change stores the case, what is remembered about its holder, and the
+  contract for 90 days. Anyone can call `keep_alive` with the case number, but it does nothing until less than 60 days
+  are left, so renew between 30 and 90 days after the last change. The kit has no command for it.
+- **After that the case is archived, not lost.** Since protocol 23 the next transaction that uses an archived entry
+  restores it first and pays for that ([Stellar's documentation](https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival)).
+  A restored entry has only the network's minimum time unless the call renews it, as every call here that changes a
+  case does. The number of cases counts archived ones too. The contract's side is tested in the Soroban test
+  environment, and the kit against a stand-in server. **No case has been archived on a real network**: that takes 90
+  days. On testnet, on 1 January 2027, two cases and their contract were each stored for 90 days ahead.
 - A holder can appeal at any time while the case is open. There is no deadline for that, only for the answer.
   There is one appeal for each case, so a holder who appeals before the order is attached cannot add to it after.
 - **An officer or reviewer who is also the holder is not stopped.** An officer can withdraw their own freeze while

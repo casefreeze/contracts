@@ -170,6 +170,12 @@ See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 [What a freeze on Stellar does, and does not do](docs/FREEZES.md) gives the whole picture, for people who have never
 used CaseFreeze.
 
+## How long a case stays stored
+
+Each change to a case stores it for 90 days. After that it is **archived, not lost**: Stellar restores it in the next
+transaction that uses it. From day 30 anyone can renew a case with `keep_alive`; nothing does it by itself.
+[The limits](docs/LIMITATIONS.md).
+
 ## Three repositories
 
 | Repository | What it is | State |

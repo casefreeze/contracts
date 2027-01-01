@@ -124,7 +124,7 @@ that leave cannot be called back, while a removed offer can be placed again.
 |---|---|
 | Issuer uses its own key | the record shows some of it, from what the network's log still holds; a setup where the issuer account needs two officers is not built |
 | Only step 1 of a freeze is sent | `watch` and the record both say the freeze is not complete |
-| Case storage expires and is archived | kept 90 days from a change; anyone can renew with `keep_alive` |
+| Case storage expires and is archived | kept 90 days from a change; anyone can renew with `keep_alive` once under 60 days are left |
 | Holder with zero balance removes and re-adds the token | the kit's full revoke leaves 0.0000001 on the line; before that, `watch` reports the missing trustline, then a bypass once it is back: `refreeze` |
 | Holder then brings back tokens placed elsewhere and sends them | not prevented by the contract; the 0.0000001, or an issuer that approves new trustlines by hand, closes the holder's own route, see [TRUSTLINE_ESCAPE.md](TRUSTLINE_ESCAPE.md) |
 | Release fails because the trustline is gone | happened on testnet; the case now closes |

@@ -39,6 +39,7 @@ check "the reviewer cannot release a court order" lib.rs 'if !upheld && !case.co
 check "one officer cannot withdraw an ordered freeze" lib.rs $'let case = cases::get_open(e, case_id);\n        if case.order.is_some() {' $'let case = cases::get_open(e, case_id);\n        if false {'
 check "only the holder can appeal" lib.rs 'case.holder.require_auth();' ''
 check "only the reviewer can decide" lib.rs 'cases::config(e).reviewer.require_auth();' ''
+check "renewing early costs nothing" cases.rs 'const RENEW_BELOW: u32 = 60 * DAY;' 'const RENEW_BELOW: u32 = 90 * DAY;'
 check "a change keeps the case stored" cases.rs $'set(&Key::Case(case_id), case);\n    renew(e, &Key::Case(case_id));' 'set(&Key::Case(case_id), case);'
 check "the reviewer must sign a hand-back" lib.rs 'config.reviewer.require_auth();' ''
 check "a setup is checked" lib.rs 'cases::check_people(e, &officers, &reviewer);' ''

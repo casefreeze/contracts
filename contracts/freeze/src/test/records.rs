@@ -118,3 +118,68 @@ fn everything_a_case_relies_on_is_kept() {
     w.rules.keep_alive(&case);
     assert_eq!(kept(), [KEEP_FOR; 3]);
 }
+
+// The tests below pass more time than a case is kept, so it has been archived. The test network
+// here brings an archived entry back when a call touches it, as Stellar does since protocol 23.
+
+#[test]
+fn renewing_early_changes_nothing() {
+    let w = world();
+    let case = w.freeze_with_order(false);
+    w.pass_days(29);
+    w.rules.keep_alive(&case);
+    assert_eq!(w.kept_for(case), KEEP_FOR - 29 * DAY);
+
+    w.pass_days(2);
+    w.rules.keep_alive(&case);
+    assert_eq!(w.kept_for(case), KEEP_FOR);
+}
+
+#[test]
+fn an_archived_case_reads_the_same_and_stays_in_force() {
+    let w = world();
+    let case = w.freeze_with_order(false);
+    let before = w.rules.case(&case);
+    w.pass_days(91);
+
+    assert_eq!(w.rules.case(&case), before);
+    assert_eq!(w.rules.case_count(), 1);
+    assert_eq!(w.rules.open_cases(&w.holder), 1);
+    assert!(!w.can_send());
+    let order = hash(&w.env, 2);
+    refused(
+        w.rules
+            .try_freeze_with_order(&w.one, &w.two, &w.holder, &order, &order, &false),
+        Error::AlreadyOpen,
+    );
+
+    w.rules.release(&w.one, &w.two, &case);
+    assert_eq!(w.rules.open_cases(&w.holder), 0);
+    assert!(w.can_send());
+}
+
+#[test]
+fn an_archived_protection_still_protects_the_holder() {
+    let w = world();
+    let case = w.freeze_with_order(false);
+    w.rules.appeal(&case, &hash(&w.env, 3));
+    w.rules.decide(&case, &false, &hash(&w.env, 4));
+    w.pass_days(91); // the clock that ends the protection has not moved
+
+    let order = hash(&w.env, 2);
+    refused(
+        w.rules
+            .try_freeze_with_order(&w.one, &w.two, &w.holder, &order, &order, &false),
+        Error::Cleared,
+    );
+}
+
+#[test]
+fn anyone_can_bring_an_archived_case_back_for_the_full_time() {
+    let w = world();
+    let case = w.freeze_with_order(false);
+    w.pass_days(91);
+    w.env.set_auths(&[]); // nobody signs
+    w.rules.keep_alive(&case);
+    assert_eq!(w.kept_for(case), KEEP_FOR);
+}

@@ -61,6 +61,9 @@ The kit and record repositories have their own.
       (1 January 2027)
 - [x] 4.10 `hand_back` gives the admin role only to the account that issued the token, because a wrong address could
       never be undone (unit tests and testnet, 1 January 2027)
+- [x] 4.11 Test what happens as a case's storage runs out, and write down the limits: renewing early does nothing, an
+      archived case reads the same and is still in force, and anyone can bring it back (unit tests in the Soroban test
+      environment, 1 January 2027; no case has been archived on a real network)
 
 (Phases 2 and 3 are the kit and the record.)
 
