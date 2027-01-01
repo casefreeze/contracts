@@ -13,11 +13,11 @@ also has unit tests, unless the table says otherwise.
 | Only a listed officer, signing, can open a case. Opening it switches the holder's authorization off at once | testnet |
 | A holder frozen outside the rules cannot be given a case | testnet |
 | An order needs two different officers | testnet |
-| One officer's freeze can be lifted by anyone if no order is attached in time, and that officer or another cannot repeat it alone straight away | testnet |
+| One officer's freeze can be lifted by anyone if no order is attached in time, and that officer cannot repeat it alone straight away | testnet |
 | Only the holder can appeal, once per case, and only the reviewer can answer. The reviewer can refuse only when there is an order, and only in time | testnet |
 | The reviewer cannot release a court order | testnet |
 | With no answer in time, anyone can release the holder, unless the order is from a court | testnet |
-| After an accepted or unanswered appeal with an order, only a court order can freeze that holder for the cooldown | testnet |
+| After an appeal is accepted, or a case with an order ends with its appeal unanswered, only a court order can freeze that holder for the cooldown | testnet |
 | A holder with several cases stays frozen until the last one closes | unit tests only |
 | The token's admin role goes back only with two officers and the reviewer, and no open case | testnet |
 
