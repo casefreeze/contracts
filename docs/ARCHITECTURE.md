@@ -123,7 +123,7 @@ that leave cannot be called back, while a removed offer can be placed again.
 | Only step 1 of a freeze is sent | `watch` and the record both say the freeze is not complete |
 | Case storage expires and is archived | kept 90 days from a change; anyone can renew with `keep_alive` |
 | Holder with zero balance removes and re-adds the token | happens on testnet; `watch` reports the missing trustline, then a bypass once it is back: `refreeze` |
-| Holder then brings back tokens placed elsewhere and sends them | not prevented; run on testnet, see [LIMITATIONS.md](LIMITATIONS.md) |
+| Holder then brings back tokens placed elsewhere and sends them | not prevented by the contract; an issuer that approves new trustlines by hand stops the holder's own route, see [TRUSTLINE_ESCAPE.md](TRUSTLINE_ESCAPE.md) |
 | Release fails because the trustline is gone | happened on testnet; the case now closes |
 | An expired freeze stays in place until somebody calls `release_expired` | anyone can; `watch` and the record say so |
 | Two officers enter a fingerprint for an order that does not exist | the contract cannot tell; the record shows who |

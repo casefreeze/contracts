@@ -2,10 +2,9 @@
 
 - **A freeze is not a guarantee that tokens cannot move.** A case records and applies the issuer's authorization on one
   account. It does not reach tokens the holder placed elsewhere before the freeze, such as in a claimable balance. On
-  testnet on 28 December 2026, with an issuer that did not require approval for new trustlines, a holder under an open
-  and fully revoked case
-  [removed the trustline, added it back, claimed 100 tokens and paid them on](https://stellar.expert/explorer/testnet/tx/b7bd5db955d6f880272f3b40610c12c6c65e0f9bcc785237b4d90986f6806778)
-  in one transaction. `refreeze` comes after the tokens have left.
+  testnet, with an issuer that did not require approval for new trustlines, a holder under an open and fully revoked
+  case removed the trustline, added it back, claimed 100 tokens and paid them on in one transaction. `refreeze` comes
+  after the tokens have left. See [the test report](TRUSTLINE_ESCAPE.md).
 - **The record does not follow tokens.** It does not show tokens leaving an account while its case is open, or a
   trustline that was removed and added again.
 - **A contract freeze leaves open sell offers.** Documented Stellar behaviour. 10 tokens sold from a frozen test
@@ -22,9 +21,14 @@
 - **`hand_back` takes any address, and a wrong one cannot be undone.** The kit's `prepare-hand-back` offers only the
   token's own issuer, and refuses when nobody can sign for that account. An issuer that locks its account can
   therefore never change its officers.
-- **An empty trustline can be deleted and re-added** while frozen, and the new one is not frozen. Nothing stops it
-  by itself: `watch` and the record report it, and an officer has to call `refreeze` once it is back. An issuer that requires authorization for new trustlines would likely
-  close this (not tested), as long as it does not then approve the new one.
+- **An empty trustline can be deleted and re-added** while frozen. Nothing in the contract stops it: `watch` and the
+  record report it, and an officer has to call `refreeze` once it is back. If the issuer requires approval for new
+  trustlines (`auth_required`), the new line can do nothing until the issuer approves it, which was run on testnet.
+  The contract does not require or check that setting, and an issuer that approves the new line undoes the freeze.
+- **A holder who deletes the empty line before the freeze cannot be given a case**, so there is no record and no
+  appeal. With an issuer that approves new lines automatically, they can add it back and take parked tokens.
+- **A claimable balance with a second claimant** can be taken by that claimant while the holder's case is open (run
+  on testnet).
 - **A won appeal protects for a set time only** (the cooldown), and not against a court order. Officers can mark any
   order as from a court. The record shows that they did; the contract cannot check it.
 - **Officers are trusted.** Two of them can freeze with a made-up order, or release a real court order early. The

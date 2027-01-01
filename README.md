@@ -152,10 +152,13 @@ guarantee that a holder cannot move tokens by any route.**
 - A frozen holder with no balance can **delete the trustline and add it back**, and the new one is not frozen if the
   issuer does not require approval for new trustlines. The contract lets an officer apply the case again, which does
   not undo anything done in between.
-- So **tokens placed elsewhere before the freeze can still move**. On testnet on 28 December 2026, a holder under an
-  open and fully revoked case sent on 100 tokens from a claimable balance made before the freeze, in
-  [one transaction](https://stellar.expert/explorer/testnet/tx/b7bd5db955d6f880272f3b40610c12c6c65e0f9bcc785237b4d90986f6806778)
+- So **tokens placed elsewhere before the freeze can still move**. On testnet, a holder under an open and fully revoked
+  case sent on 100 tokens from a claimable balance made before the freeze, in
+  [one transaction](https://stellar.expert/explorer/testnet/tx/9ba601007ad93a0d7b539be654a25839c4e3a6893d2757b7db6d8cadfedc1215)
   that removed the trustline, added it back, claimed and paid. The record does not show this kind of movement.
+- With an issuer that **approves new trustlines by hand**, the same transaction was refused. That setting does not
+  cover a second claimant, and the contract does not enforce it:
+  [the test report](docs/TRUSTLINE_ESCAPE.md).
 - Liquidity pools were not tested.
 
 See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
@@ -173,7 +176,7 @@ used CaseFreeze.
 
 ## Documents
 
-[What a freeze does](docs/FREEZES.md) · [Product](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) ·
+[What a freeze does](docs/FREEZES.md) · [Trustline test](docs/TRUSTLINE_ESCAPE.md) · [Product](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) ·
 [Essentials](docs/ARCHITECTURE_ESSENTIALS.md) · [Structure](docs/project_structure.md) ·
 [Limitations](docs/LIMITATIONS.md) · [Roadmap](ROADMAP.md) · [Planned issues](docs/ISSUE_PLAN.md) ·
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
@@ -186,5 +189,6 @@ Needs Rust, the Stellar CLI and WSL or Linux.
 bash scripts/test.sh          # unit tests
 bash scripts/testnet.sh       # the whole story on testnet with throwaway keys
 bash scripts/freeze-facts.sh  # what a freeze stops and leaves alone, on testnet
+bash scripts/trustline-escape.sh  # deleting and re-adding a frozen trustline, under both kinds of issuer
 bash scripts/break-check.sh   # breaks the rules one at a time and expects the tests to notice each
 ```
