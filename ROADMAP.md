@@ -56,6 +56,9 @@ The kit and record repositories have their own.
       approval was found to shut out new contract holders (testnet, 1 January 2027)
 - [x] 4.8 Stop a frozen holder deleting an empty line: the kit's full revoke leaves 0.0000001 on it (kit roadmap 2.19;
       testnet, 1 January 2027). The contract is unchanged, because a holder could block the payment there
+- [x] 4.9 Check the case rules against their tests by breaking them one at a time. Four breaks went unnoticed, two of
+      which would allow a second ordinary case on one holder. The contract was right; tests and break checks were added
+      (1 January 2027)
 
 (Phases 2 and 3 are the kit and the record.)
 

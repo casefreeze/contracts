@@ -53,5 +53,9 @@ check "a court order does not wait for the reviewer" cases.rs '|| case.court {' 
 check "a freeze with no order is never overdue" cases.rs 'if case.order.is_none() || case.court {' 'if case.court {'
 check "the reviewer's time starts with the order" cases.rs 'case.appealed_at.max(case.ordered_at)' 'case.appealed_at'
 check "nothing is upheld before there is an order" lib.rs 'if upheld && case.order.is_none() {' 'if false {'
+check "a confirmed case still counts as the one open case" lib.rs $'if court {\n            let mut standing' $'if true {\n            let mut standing'
+check "a court case closing frees no other place" cases.rs $'if !case.court {\n        standing.ordinary = None;' $'if true {\n        standing.ordinary = None;'
+check "nobody without a case counts as going around" lib.rs $'cases::standing(e, &holder).open > 0\n            && matches' 'matches'
+check "a confirmed case stops counting down" lib.rs 'case.expires_at = 0;' ''
 
 exit $missed

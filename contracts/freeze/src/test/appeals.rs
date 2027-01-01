@@ -68,6 +68,23 @@ fn a_second_case_cannot_outlast_the_appeal() {
 }
 
 #[test]
+fn confirming_a_case_does_not_make_room_for_a_second_one() {
+    let w = world();
+    let case = w.freeze();
+    w.rules.confirm(&w.two, &case, &hash(&w.env, 2), &false);
+    w.order_refused(Error::AlreadyOpen);
+}
+
+#[test]
+fn a_court_case_closing_does_not_make_room_for_a_second_one() {
+    let w = world();
+    w.freeze_with_order(false);
+    let court = w.freeze_with_order(true);
+    w.rules.release(&w.one, &w.two, &court);
+    w.order_refused(Error::AlreadyOpen);
+}
+
+#[test]
 fn releasing_before_the_answer_does_not_let_officers_start_again() {
     let w = world();
     let case = w.freeze_with_order(false);

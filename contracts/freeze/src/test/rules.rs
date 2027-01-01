@@ -53,6 +53,7 @@ fn an_order_needs_a_second_officer_and_then_does_not_expire() {
         Error::SecondOfficerNeeded,
     );
     w.rules.confirm(&w.two, &id, &hash(&w.env, 2), &false);
+    assert_eq!(w.rules.case(&id).expires_at, 0);
     w.wait(WINDOW * 100);
     refused(w.rules.try_release_expired(&id), Error::NotExpired);
     assert!(!w.can_send());
@@ -133,6 +134,8 @@ fn someone_frozen_outside_the_rules_cannot_be_released_through_them() {
 #[test]
 fn going_around_the_rules_shows_up() {
     let w = world();
+    // Being able to send is only going around the rules when there is a case.
+    assert!(!w.rules.bypassed(&w.holder));
     w.freeze();
     assert!(!w.rules.bypassed(&w.holder));
     w.admin.set_authorized(&w.holder, &true); // as if done around the contract
