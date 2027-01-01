@@ -57,5 +57,6 @@ check "a confirmed case still counts as the one open case" lib.rs $'if court {\n
 check "a court case closing frees no other place" cases.rs $'if !case.court {\n        standing.ordinary = None;' $'if true {\n        standing.ordinary = None;'
 check "nobody without a case counts as going around" lib.rs $'cases::standing(e, &holder).open > 0\n            && matches' 'matches'
 check "a confirmed case stops counting down" lib.rs 'case.expires_at = 0;' ''
+check "the role goes back only to the issuer" lib.rs 'panic_with_error!(e, Error::NotTheIssuer);' ''
 
 exit $missed

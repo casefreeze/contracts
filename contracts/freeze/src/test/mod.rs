@@ -32,6 +32,8 @@ pub struct World {
     pub reviewer: Address,
     pub holder: Address,
     pub other: Address,
+    /// The account that issued the asset.
+    pub issuer: Address,
 }
 
 pub fn hash(env: &Env, n: u8) -> BytesN<32> {
@@ -41,9 +43,9 @@ pub fn hash(env: &Env, n: u8) -> BytesN<32> {
 pub fn world() -> World {
     let env = Env::default();
     env.mock_all_auths();
-    let issuer = Address::generate(&env);
-    let sac = env.register_stellar_asset_contract_v2(issuer);
+    let sac = env.register_stellar_asset_contract_v2(Address::generate(&env));
     sac.issuer().set_flag(IssuerFlags::RevocableFlag);
+    let issuer = sac.issuer().address();
     let token = sac.address();
     let (one, two, reviewer) = (
         Address::generate(&env),
@@ -77,6 +79,7 @@ pub fn world() -> World {
         reviewer,
         holder,
         other,
+        issuer,
     }
 }
 

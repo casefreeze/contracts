@@ -59,7 +59,7 @@ reads that log and carries what it found from one reading to the next.
 | `keep_alive` | anyone | built |
 | `config`, `case`, `case_count`, `open_cases`, `bypassed` | nobody, read only | built |
 | `refreeze` | one officer, open case only | built |
-| `hand_back` | two officers and the reviewer, no case open | built |
+| `hand_back` | two officers and the reviewer, no case open; the role goes to the token's issuer only | built |
 
 ## What one person cannot do
 

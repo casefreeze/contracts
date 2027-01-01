@@ -12,7 +12,7 @@
 - After a won appeal only a court order can freeze the holder, until the cooldown has passed. One officer alone can
   never grant that protection.
 - A case must always be closable, even if the holder deleted the trustline.
-- The admin role goes back only with two officers and the reviewer, and no case open.
+- The admin role goes back only with two officers and the reviewer, no case open, and only to the token's issuer.
 - Officers, reviewer and time limits never change. Changing them means handing back and a new contract.
 - The reviewer is not an officer.
 - Never release someone the contract did not freeze.

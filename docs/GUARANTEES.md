@@ -19,7 +19,7 @@ also has unit tests, unless the table says otherwise.
 | With no answer in time, anyone can release the holder, unless the order is from a court | testnet |
 | After an appeal is accepted, or a case with an order ends with its appeal unanswered, only a court order can freeze that holder for the cooldown | testnet |
 | A holder with several cases stays frozen until the last one closes | unit tests only |
-| The token's admin role goes back only with two officers and the reviewer, and no open case | testnet |
+| The token's admin role goes back only with two officers and the reviewer and no open case, and only to the account that issued the token | testnet |
 
 The contract has no call that moves, takes, burns or creates a holder's tokens, and none that changes its code, its
 officers, its reviewer or its time limits.

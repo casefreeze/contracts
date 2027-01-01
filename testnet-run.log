@@ -1,13 +1,13 @@
-wasm: 16713 bytes
-issuer: GCKUF5PBSMJT555WOVDSXWCHBAJPDWZZ7QC66JVQUS6GCDTYXZLMPJCQ
-holder: GBU5SBMIZEPKVPPSZEGZX7Y4X2MCW2FWGLSB6O5PFMOC4HSNXHDJJAIS
+wasm: 17061 bytes
+issuer: GDXCNBJRXGKU3OSAMOZ72UDUYC33IP6D77DTYAUN5N3CVYPIFFSKXTOD
+holder: GCCDW64OAPZ6RM6UKXFPZO2AAXKAYCEXR45X5NXHPKXKQPT2PURIFKSA
 ok      issuer can freeze holders
 ok      holder trusts FAIR
 ok      other trusts FAIR
 ok      holder receives 1000 units
 ok      holder offers 100 FAIR for XLM
-asset contract: CD4MBGKIYJX4B7X4UUHLWSHF2IECBBZC55NLKDGMELP6NCIBDN6LB772
-rules contract: CCTZAXUEWSFDDDETUWXR4EDCLW4A5XULUN2YSNADQMAESU74C7Q7Z6EC
+asset contract: CB5Z2HMSGW2EFTF52AXOUG455DSFVMHJBEP4T4K3XFY6VGT24OGRBZOI
+rules contract: CCFV7E7J7P35OUFALQOZJRP3AX72POAD3EI7LRVR7C35EFSZXZ3PUY6C
 ok      asset admin handed to the rules contract
 --- one officer, emergency
 ok      holder can send before any freeze
@@ -43,7 +43,7 @@ ok      two officers release it
 ok      case 3 is recorded as released by two officers
 ok      holder can send again
 --- full revoke by the issuer
-waiting 105 s until the won appeal no longer protects the holder
+waiting 118 s until the won appeal no longer protects the holder
 ok      two officers freeze with an order: case 4
 refused opening a second case beside it -> Error(Contract, #20)
 offers while frozen by the rules: ['90.0000000']
@@ -89,10 +89,11 @@ ok      anyone releases the unanswered holder
 ok      case 7 is recorded as released because nobody answered
 ok      holder can send again
 refused freezing again straight away -> Error(Contract, #21)
+refused handing the role to somebody who did not issue the asset -> Error(Contract, #24)
 ok      two officers and the reviewer hand the role back
 ok      the issuer is the admin again
 --- new officers: a new contract, since the people in one never change
-rules contract: CDCUMEO76F56NGNB6QBLA3J4XC5G66BNRBD5UK6RKJKVZ7QXT774M5QN
+rules contract: CCYL4VQ5BF4XI52XOM24A642DBIOD7TELAQVHSQO4GQ3RH63TUXQNC72
 ok      asset admin handed to the new contract
 ok      the new officer freezes the holder: case 1
 refused frozen holder sending -> SrcNotAuthorized

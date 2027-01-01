@@ -189,6 +189,8 @@ recorded "$ID" 5 "released because nobody answered"
 SILENT=$ID
 tx "holder can send again" pay
 refused 'Error(Contract, #21)' "freezing again straight away" silent "again"
+hand_elsewhere() { call reviewer hand_back --officer "$RUN-one" --second "$RUN-three" --new_admin "$OTHER"; }
+refused 'Error(Contract, #24)' "handing the role to somebody who did not issue the asset" hand_elsewhere
 tx "two officers and the reviewer hand the role back" hand
 ADMIN=$(stellar contract invoke --id "$SAC" --source "$RUN-other" --send=no -- admin 2>/dev/null | tr -d '"')
 [ "$ADMIN" = "$ISSUER" ] || die "admin is $ADMIN, not the issuer"

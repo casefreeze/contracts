@@ -18,7 +18,8 @@
 //! * A holder has at most one open case that is not from a court, and stays frozen while any of
 //!   their cases is open.
 //! * A holder who re-creates an empty trustline is allowed again. An officer can `refreeze`.
-//! * The admin role goes back only when two officers and the reviewer sign and no case is open.
+//! * The admin role goes back only when two officers and the reviewer sign and no case is open, and
+//!   only to the account that issued the asset.
 //! * The officers, the reviewer and the time limits never change. To change them, take the admin role
 //!   back and set up a new contract.
 //! * Each change keeps a case stored for 90 days. Anyone can renew it with `keep_alive`.
@@ -27,6 +28,7 @@
 //! Only fingerprints (hashes) of reasons, orders and appeals are stored, never their text.
 #![no_std]
 
+mod asset;
 mod cases;
 mod types;
 
@@ -224,12 +226,16 @@ impl CaseFreeze {
         .publish(e);
     }
 
-    /// Gives the token's admin role to `new_admin`, which ends this contract's power over it.
+    /// Gives the token's admin role back to the asset's issuer, which ends this contract's power
+    /// over it. `new_admin` has to be that account: a wrong address could never be undone.
     pub fn hand_back(e: &Env, officer: Address, second: Address, new_admin: Address) {
         let config = cases::two_officers(e, &officer, &second);
         config.reviewer.require_auth();
         if cases::all_open(e) > 0 {
             panic_with_error!(e, Error::CasesOpen);
+        }
+        if !asset::issued_by(e, &config.token, &new_admin) {
+            panic_with_error!(e, Error::NotTheIssuer);
         }
         StellarAssetClient::new(e, &config.token).set_admin(&new_admin);
         HandedBack { new_admin }.publish(e);

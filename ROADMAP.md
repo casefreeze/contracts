@@ -59,6 +59,8 @@ The kit and record repositories have their own.
 - [x] 4.9 Check the case rules against their tests by breaking them one at a time. Four breaks went unnoticed, two of
       which would allow a second ordinary case on one holder. The contract was right; tests and break checks were added
       (1 January 2027)
+- [x] 4.10 `hand_back` gives the admin role only to the account that issued the token, because a wrong address could
+      never be undone (unit tests and testnet, 1 January 2027)
 
 (Phases 2 and 3 are the kit and the record.)
 

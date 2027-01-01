@@ -36,6 +36,8 @@ pub enum Error {
     AnswerTooLate = 22,
     /// There is no appeal whose time to be answered has passed.
     AnswerNotLate = 23,
+    /// The admin role goes back only to the account that issued the asset.
+    NotTheIssuer = 24,
 }
 
 #[contracttype]

@@ -112,10 +112,10 @@ order is from a court. Nobody but
 the people holding the documents can read them. See
 [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
-## Proven on testnet (27 December 2026)
+## Proven on testnet (1 January 2027)
 
 Contract:
-[`CCTZAXUE…Z6EC`](https://stellar.expert/explorer/testnet/contract/CCTZAXUEWSFDDDETUWXR4EDCLW4A5XULUN2YSNADQMAESU74C7Q7Z6EC).
+[`CCFV7E7J…UY6C`](https://stellar.expert/explorer/testnet/contract/CCFV7E7J7P35OUFALQOZJRP3AX72POAD3EI7LRVR7C35EFSZXZ3PUY6C).
 Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the contract.
 
 | What happened | Result |
@@ -133,11 +133,12 @@ Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the c
 | The issuer fully revokes a frozen holder | the offer they had standing was gone |
 | The reviewer refuses the appeal | the holder still could not send, until two officers released them |
 | The issuer unfreezes with its own key | the contract reported the bypass |
-| A frozen holder deletes the empty trustline and adds it back (before the kit left anything on the line) | allowed again, until an officer applied the case again |
+| A frozen holder deletes the empty trustline and adds it back (frozen without the kit, so nothing was left on the line) | allowed again, until an officer applied the case again |
 | One of three officers loses the key | the other two closed the case, and with the reviewer handed the power back |
 | The reviewer does not answer an appeal in 100 seconds | upholding it was refused, and anyone released the holder |
 | Freezing that holder again straight away | refused |
 | Handing the power back while a case is open, then with none | refused, then the issuer was the admin again |
+| Handing the power to an account that did not issue the token | refused |
 | The issuer sets up a new contract with other officers | a new officer could freeze, one who was left out could not act, and the old cases could still be read |
 | Reading the cases | every one counted; closed ones say how they ended |
 

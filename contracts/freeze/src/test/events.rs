@@ -73,7 +73,7 @@ fn each_step_is_announced() {
     w.rules.release(&w.one, &w.two, &second);
     announced!(w, closed(2, true));
 
-    let new_admin = Address::generate(&w.env);
+    let new_admin = w.issuer.clone();
     w.rules.hand_back(&w.one, &w.two, &new_admin);
     announced!(w, HandedBack { new_admin });
 }
