@@ -50,6 +50,8 @@ The kit and record repositories have their own.
       (28 December 2026)
 - [x] 4.5 Say no more than was checked: what a freeze stops, and what `watch` and the record can see (28 December
       2026)
+- [x] 4.6 Run the delete-and-add-back route again under both kinds of issuer, with what approval by hand does not
+      cover (testnet, 1 January 2027): [docs/TRUSTLINE_ESCAPE.md](docs/TRUSTLINE_ESCAPE.md)
 
 (Phases 2 and 3 are the kit and the record.)
 
@@ -58,5 +60,5 @@ The kit and record repositories have their own.
 Planned, not started. Details are in the [planned issues](docs/ISSUE_PLAN.md).
 
 - [ ] Run on testnet what a freeze does to a holder with tokens in a liquidity pool
-- [ ] Run on testnet whether an issuer that approves new trustlines closes the delete-and-add-back route
+- [ ] Decide what the contract can promise about a frozen holder's tokens, and what the issuer has to set up
 - [ ] An independent security review of the contract (4.2)
