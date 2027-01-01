@@ -133,7 +133,7 @@ Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the c
 | The issuer fully revokes a frozen holder | the offer they had standing was gone |
 | The reviewer refuses the appeal | the holder still could not send, until two officers released them |
 | The issuer unfreezes with its own key | the contract reported the bypass |
-| A frozen holder deletes the empty trustline and adds it back | allowed again, until an officer applied the case again |
+| A frozen holder deletes the empty trustline and adds it back (before the kit left anything on the line) | allowed again, until an officer applied the case again |
 | One of three officers loses the key | the other two closed the case, and with the reviewer handed the power back |
 | The reviewer does not answer an appeal in 100 seconds | upholding it was refused, and anyone released the holder |
 | Freezing that holder again straight away | refused |
@@ -153,8 +153,10 @@ guarantee that a holder cannot move tokens by any route.** What is and is not pr
 - A frozen holder with no balance can **delete the trustline and add it back**, and the new one is not frozen if the
   issuer does not require approval for new trustlines. The contract lets an officer apply the case again, which does
   not undo anything done in between.
-- So **tokens placed elsewhere before the freeze can still move**. On testnet, a holder under an open and fully revoked
-  case sent on 100 tokens from a claimable balance made before the freeze, in
+- The kit now stops the delete: its full revoke leaves 0.0000001 of the token on an empty line. A holder who acts
+  before that transaction, or who deleted the line before the freeze, is not stopped, and v0.1.0 does not do it.
+- So **tokens placed elsewhere before the freeze can still move**. On testnet, before the kit did that, a holder under
+  an open and fully revoked case sent on 100 tokens from a claimable balance made before the freeze, in
   [one transaction](https://stellar.expert/explorer/testnet/tx/9ba601007ad93a0d7b539be654a25839c4e3a6893d2757b7db6d8cadfedc1215)
   that removed the trustline, added it back, claimed and paid. The record does not show this kind of movement.
 - With an issuer that **approves new trustlines by hand**, the same transaction was refused. That setting does not

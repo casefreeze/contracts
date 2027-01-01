@@ -21,10 +21,13 @@
 - **`hand_back` takes any address, and a wrong one cannot be undone.** The kit's `prepare-hand-back` offers only the
   token's own issuer, and refuses when nobody can sign for that account. An issuer that locks its account can
   therefore never change its officers.
-- **An empty trustline can be deleted and re-added** while frozen. Nothing in the contract stops it: `watch` and the
-  record report it, and an officer has to call `refreeze` once it is back. If the issuer requires approval for new
-  trustlines (`auth_required`), the new line can do nothing until the issuer approves it, which was run on testnet.
-  The contract does not require or check that setting, and an issuer that approves the new line undoes the freeze.
+- **An empty trustline can be deleted and re-added** while frozen. Nothing in the contract stops it. The kit's full
+  revoke leaves 0.0000001 of the token on an empty line, which stops the delete ([what that does not
+  cover](TRUSTLINE_ESCAPE.md#what-the-kit-does-now)); it needs the issuer's key, comes after the case, and is not in the
+  released v0.1.0. Where a line is deleted anyway, `watch` and the record report it, and an officer has to call
+  `refreeze` once it is back. If the issuer requires approval for new trustlines (`auth_required`), the new line can do
+  nothing until the issuer approves it, which was run on testnet. The contract does not require or check that setting,
+  and an issuer that approves the new line undoes the freeze.
 - **A holder who deletes the empty line before the freeze cannot be given a case**, so there is no record and no
   appeal. With an issuer that approves new lines automatically, they can add it back and take parked tokens.
 - **A claimable balance with a second claimant** can be taken by that claimant while the holder's case is open (run

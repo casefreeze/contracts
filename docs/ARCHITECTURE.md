@@ -106,10 +106,13 @@ belonged to them and are not used again.
    made earlier can still sell them.
 2. The issuer's key sends a **full revoke** (clear both authorization flags) on the holder's trustline. This removes
    open sell offers. A contract transaction cannot carry this second operation, so the kit sends two transactions.
+   If the line is empty, the same transaction also pays 0.0000001 of the token onto it, because a holder may delete an
+   empty line and the freeze with it. The contract does not do this: a holder can fill their line with an offer to buy,
+   which blocks the payment until the full revoke has removed the offer ([test report](TRUSTLINE_ESCAPE.md)).
 3. The kit's `watch` reads the holder's trustline and reports a freeze whose offers may still be open, a holder who can
    send, and a holder who has deleted the trustline.
 
-Between steps 1 and 2 there are a few seconds where an open offer can still be taken.
+Between steps 1 and 2 there are a few seconds where an open offer can still be taken, and an empty line deleted.
 
 A full revoke is harsher than a freeze: it also pulls the holder out of liquidity pools (documented Stellar
 behaviour, not tested by us), and releasing the case does not put offers back. We still do it at once, because tokens
@@ -122,8 +125,8 @@ that leave cannot be called back, while a removed offer can be placed again.
 | Issuer uses its own key | the record shows some of it, from what the network's log still holds; a setup where the issuer account needs two officers is not built |
 | Only step 1 of a freeze is sent | `watch` and the record both say the freeze is not complete |
 | Case storage expires and is archived | kept 90 days from a change; anyone can renew with `keep_alive` |
-| Holder with zero balance removes and re-adds the token | happens on testnet; `watch` reports the missing trustline, then a bypass once it is back: `refreeze` |
-| Holder then brings back tokens placed elsewhere and sends them | not prevented by the contract; an issuer that approves new trustlines by hand stops the holder's own route, see [TRUSTLINE_ESCAPE.md](TRUSTLINE_ESCAPE.md) |
+| Holder with zero balance removes and re-adds the token | the kit's full revoke leaves 0.0000001 on the line; before that, `watch` reports the missing trustline, then a bypass once it is back: `refreeze` |
+| Holder then brings back tokens placed elsewhere and sends them | not prevented by the contract; the 0.0000001, or an issuer that approves new trustlines by hand, closes the holder's own route, see [TRUSTLINE_ESCAPE.md](TRUSTLINE_ESCAPE.md) |
 | Release fails because the trustline is gone | happened on testnet; the case now closes |
 | An expired freeze stays in place until somebody calls `release_expired` | anyone can; `watch` and the record say so |
 | Two officers enter a fingerprint for an order that does not exist | the contract cannot tell; the record shows who |

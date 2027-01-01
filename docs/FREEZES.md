@@ -58,8 +58,10 @@ When the freeze was lifted, the holder could send again. **The removed offer did
   object.
 - **It does not always stay.** A frozen holder with no balance could delete the token's line and add it back, and the
   new one was not frozen (tested). If the issuer requires approval for new lines, the new one can do nothing until the
-  issuer approves it (tested).
-- **It does not reach tokens placed elsewhere.** A holder under a full revoke removed the empty line, added it back,
+  issuer approves it (tested). An issuer can also leave 0.0000001 of the token on an empty line, which the holder then
+  cannot delete; CaseFreeze's kit does this with its full revoke (tested).
+- **It does not reach tokens placed elsewhere.** A holder under a full revoke with nothing on the line removed it,
+  added it back,
   claimed 100 tokens from a claimable balance made before the freeze and sent them on, in one transaction (tested; the
   issuer did not require approval for new lines). Where a balance had a second claimant, that person took it while the
   holder was frozen (tested). So a freeze is not a guarantee that tokens cannot move.

@@ -15,7 +15,7 @@ empty modules they need.
 | Unit test: unknown case number | one test | returns `NoSuchCase` |
 | Testnet check: a holder with tokens in a liquidity pool | freeze, then full revoke, write what happens | a dated note in `docs/` |
 
-## Phase 2: kit (5)
+## Phase 2: kit (6)
 
 | Title | Steps | Done when |
 |---|---|---|
@@ -24,6 +24,7 @@ empty modules they need.
 | `refreeze` command: an officer applies an open case again | one command and tests | runs on testnet against a holder who added the trustline back |
 | Take the contract address and RPC server from the environment | read `CASEFREEZE_CONTRACT` and `CASEFREEZE_RPC` | a test shows a flag wins over the variable |
 | Example: a wallet explains a failed send | short script | runs against testnet |
+| `watch` says when a frozen holder's line is empty | add the warning and tests | a revoked line with nothing on it is reported |
 
 ## Phase 3: record (4)
 
@@ -40,4 +41,4 @@ empty modules they need.
 |---|---|---|
 | Glossary for non-lawyers | freeze, revoke, clawback, order | linked from README |
 
-Total: 14.
+Total: 15.

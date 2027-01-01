@@ -2,7 +2,10 @@
 
 Run on testnet on 1 January 2027, with real deployments of the rules contract (commit `e88f8db`, wasm sha256
 `771cdb6aa9ceac48c754ef6e8bfdf7a3fd27136d7d31ce7e576f9691aca476df`), the Stellar CLI 30.0.1, throwaway keys and test
-tokens. Every case was followed by the issuer's full revoke, as the kit does it.
+tokens. Every case was followed by the issuer's full revoke, as the kit did it then.
+
+**Changed the same day:** the kit's full revoke now also leaves 0.0000001 of the token on an empty line, which stops
+the line being deleted. See [what the kit does now](#what-the-kit-does-now).
 
 ## What was asked
 
@@ -45,21 +48,39 @@ It says the holder can send again. It does not say that tokens left.
 - A holder who deletes the line before any freeze gets no case, so no record of one and no appeal. They cannot use
   the tokens unless the line is approved.
 
-**The 0.0000001 left on the line is a lead, not a protection yet.**
+**The 0.0000001 left on the line.** In the run above the issuer sent it by hand: approve, pay and revoke in one
+transaction
+([tx](https://stellar.expert/explorer/testnet/tx/7e255cb1063b480b635bc1dd6980565a31e3778275b7a701a81751b3c1d465b2)).
+After release the holder claimed the parked tokens normally, and kept the extra 0.0000001.
 
-- The issuer sent it with its own key: approve, pay and revoke in one transaction
-  ([tx](https://stellar.expert/explorer/testnet/tx/7e255cb1063b480b635bc1dd6980565a31e3778275b7a701a81751b3c1d465b2)).
-  The kit does not do this, and the contract does not.
-- It was sent after the freeze. A holder who acts between the two transactions would get there first (not run).
+## What the kit does now
+
+**Why not inside the rules contract.** The contract could mint the 0.0000001 as the token's admin, but the holder can
+stop it: they set a small limit on their line and fill it with an offer to buy. Tried on testnet with the issuer as the
+admin: a mint through the asset contract was then refused (`Error(Contract, #10)`). A freeze does not remove offers.
+This was one run by hand with the CLI, not part of a script here.
+
+**So the kit does it**, in the transaction the issuer's key already sends: revoke, which removes the offers, then
+allow, pay 0.0000001 and revoke again. The contract is unchanged and still creates no tokens.
+
+On testnet on 1 January 2027, with a holder who had parked their tokens and filled their line with an offer to buy,
+`casefreeze freeze` left 0.0000001 on the line and the network refused both the delete and the one-transaction escape:
+[`scripts/testnet-empty-line.sh`](https://github.com/casefreeze/kit/blob/main/scripts/testnet-empty-line.sh) in the kit.
+The released kit v0.1.0 does not do this.
+
+What it does not cover:
+
+- A holder who acts between the case and the second transaction can still delete the line. Only approval by hand
+  covers that (not run).
 - It does nothing for a line that was deleted before the freeze.
-- After release the holder claimed the parked tokens normally, and kept the extra 0.0000001.
+- It needs the issuer's key. Without it the kit says the freeze is not complete.
+- It does not reach a claimable balance with a second claimant.
 
 ## Not tried
 
 - Liquidity pools.
 - A holder that is a contract.
 - A fifth step that deletes the line again after paying, which would leave nothing for `bypassed` to see.
-- Doing the 0.0000001 from inside the rules contract, or in the same moment as the freeze.
 
 ## Run it again
 
@@ -67,5 +88,5 @@ It says the holder can send again. It does not say that tokens left.
 bash scripts/trustline-escape.sh
 ```
 
-It needs the Stellar CLI, Rust, curl and python3, on Linux or WSL, and takes about 15 minutes. It stops if any result
-differs from this page. Testnet resets remove the transactions linked here.
+It runs the table above. It needs the Stellar CLI, Rust, curl and python3, on Linux or WSL, and takes about 15 minutes.
+It stops if any result differs from the table. Testnet resets remove the transactions linked here.

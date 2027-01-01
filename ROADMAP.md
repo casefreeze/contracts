@@ -54,6 +54,8 @@ The kit and record repositories have their own.
       cover (testnet, 1 January 2027): [docs/TRUSTLINE_ESCAPE.md](docs/TRUSTLINE_ESCAPE.md)
 - [x] 4.7 Write what the contract guarantees and who does what: [docs/GUARANTEES.md](docs/GUARANTEES.md). Requiring
       approval was found to shut out new contract holders (testnet, 1 January 2027)
+- [x] 4.8 Stop a frozen holder deleting an empty line: the kit's full revoke leaves 0.0000001 on it (kit roadmap 2.19;
+      testnet, 1 January 2027). The contract is unchanged, because a holder could block the payment there
 
 (Phases 2 and 3 are the kit and the record.)
 

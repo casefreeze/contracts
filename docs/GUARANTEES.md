@@ -30,7 +30,8 @@ officers, its reviewer or its time limits.
   - offers the holder made earlier still sell, until the issuer's key sends a full revoke;
   - tokens put elsewhere before the freeze are not in the line, and a second person named on a claimable balance can
     take them;
-  - a holder with an empty line can delete it and add it back, unless the issuer approves new lines by hand
+  - a holder with an empty line can delete it and add it back, until the kit's second transaction has left
+    0.0000001 of the token on it, or unless the issuer approves new lines by hand
     ([test report](TRUSTLINE_ESCAPE.md));
   - liquidity pools, burning, and spending approvals given before the freeze were not tested.
 - **That anything happens on time.** An expired or unanswered freeze stays until somebody calls to release it.
@@ -47,6 +48,7 @@ officers, its reviewer or its time limits.
 |---|---|
 | Stop the holder sending and receiving | the contract |
 | Remove the holder's open offers (full revoke) | the issuer's key. The kit sends it after the freeze, as a second transaction |
+| Stop an empty line being deleted | the issuer's key, by paying 0.0000001 of the token onto it. The kit does this in the same second transaction (not in v0.1.0) |
 | Let the token be frozen at all (`revocable`) | the issuer's account. The kit's `setup` switches it on |
 | Require approval for new lines (`auth_required`) | the issuer's account, by choice. Nothing here sets or checks it |
 | Approve a new line | the issuer's key |
