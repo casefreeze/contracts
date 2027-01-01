@@ -144,7 +144,8 @@ Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the c
 ## What a freeze does not stop
 
 A case records who froze an account and why, and applies the issuer's authorization to that account. **It is not a
-guarantee that a holder cannot move tokens by any route.**
+guarantee that a holder cannot move tokens by any route.** What is and is not promised is on
+[one page](docs/GUARANTEES.md).
 
 - A freeze made through Stellar's asset contract leaves the holder's **existing sell offers open**. In the test, 10
   tokens sold from a frozen account. A second step by the issuer (a full revoke) removed the offer, and the case could
@@ -176,7 +177,7 @@ used CaseFreeze.
 
 ## Documents
 
-[What a freeze does](docs/FREEZES.md) · [Trustline test](docs/TRUSTLINE_ESCAPE.md) · [Product](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) ·
+[What is guaranteed](docs/GUARANTEES.md) · [What a freeze does](docs/FREEZES.md) · [Trustline test](docs/TRUSTLINE_ESCAPE.md) · [Product](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) ·
 [Essentials](docs/ARCHITECTURE_ESSENTIALS.md) · [Structure](docs/project_structure.md) ·
 [Limitations](docs/LIMITATIONS.md) · [Roadmap](ROADMAP.md) · [Planned issues](docs/ISSUE_PLAN.md) ·
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

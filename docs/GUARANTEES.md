@@ -1,0 +1,68 @@
+# What CaseFreeze guarantees, and what it does not
+
+CaseFreeze controls **who can freeze a holder, on what terms, and how the freeze ends**. It does not control every way a
+token can move.
+
+## What the contract enforces
+
+It holds for calls made to the contract. "Testnet" means a script or a recorded run showed it there; every rule here
+also has unit tests, unless the table says otherwise.
+
+| Rule | Checked |
+|---|---|
+| Only a listed officer, signing, can open a case. Opening it switches the holder's authorization off at once | testnet |
+| A holder frozen outside the rules cannot be given a case | testnet |
+| An order needs two different officers | testnet |
+| One officer's freeze can be lifted by anyone if no order is attached in time, and that officer or another cannot repeat it alone straight away | testnet |
+| Only the holder can appeal, once per case, and only the reviewer can answer. The reviewer can refuse only when there is an order, and only in time | testnet |
+| The reviewer cannot release a court order | testnet |
+| With no answer in time, anyone can release the holder, unless the order is from a court | testnet |
+| After an accepted or unanswered appeal with an order, only a court order can freeze that holder for the cooldown | testnet |
+| A holder with several cases stays frozen until the last one closes | unit tests only |
+| The token's admin role goes back only with two officers and the reviewer, and no open case | testnet |
+
+The contract has no call that moves, takes, burns or creates a holder's tokens, and none that changes its code, its
+officers, its reviewer or its time limits.
+
+## What it does not guarantee
+
+- **That the tokens cannot move.** The freeze is a setting on the holder's line for the token:
+  - offers the holder made earlier still sell, until the issuer's key sends a full revoke;
+  - tokens put elsewhere before the freeze are not in the line, and a second person named on a claimable balance can
+    take them;
+  - a holder with an empty line can delete it and add it back, unless the issuer approves new lines by hand
+    ([test report](TRUSTLINE_ESCAPE.md));
+  - liquidity pools, burning, and spending approvals given before the freeze were not tested.
+- **That anything happens on time.** An expired or unanswered freeze stays until somebody calls to release it.
+- **That the issuer stays out.** The issuer's own key can still unfreeze, fully revoke, approve new lines and, if
+  clawback was switched on, take tokens.
+- **That the paper is real.** The contract stores a fingerprint. It cannot check the order, whether it is from a court,
+  or whether two officers are two people. Two officers can release any open case, a court-ordered one included.
+- **That `bypassed` catches everything.** It answers true only while a case is open and the holder is authorized right
+  now. It does not say whether tokens left.
+
+## Who does what
+
+| Action | Done by |
+|---|---|
+| Stop the holder sending and receiving | the contract |
+| Remove the holder's open offers (full revoke) | the issuer's key. The kit sends it after the freeze, as a second transaction |
+| Let the token be frozen at all (`revocable`) | the issuer's account. The kit's `setup` switches it on |
+| Require approval for new lines (`auth_required`) | the issuer's account, by choice. Nothing here sets or checks it |
+| Approve a new line | the issuer's key |
+| Approve a new vault or smart wallet, when approval is required | **nobody**, while the contract is the token's admin |
+| Take tokens back | the issuer's key (clawback). CaseFreeze has no such call |
+
+## Should an issuer require approval?
+
+It is not required, and it is not a free setting.
+
+- **It stops** a frozen holder from deleting the line, adding it back and using it.
+- **The issuer has to approve every new holder**, and must first check that the holder has no open case. Releasing a
+  case approves the holder's line.
+- **New contract holders cannot receive the token.** Approving one needs the admin's authorization, and the rules
+  contract, now the admin, has no call that gives it. On testnet a vault approved before the handover kept working, and
+  one deployed alongside it could not be sent the token or approved:
+  `bash scripts/approval-contracts.sh`, last run on 1 January 2027.
+
+So an issuer whose holders use smart wallets or vaults should not switch it on with CaseFreeze as it is today.

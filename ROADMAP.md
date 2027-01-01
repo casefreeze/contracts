@@ -52,6 +52,8 @@ The kit and record repositories have their own.
       2026)
 - [x] 4.6 Run the delete-and-add-back route again under both kinds of issuer, with what approval by hand does not
       cover (testnet, 1 January 2027): [docs/TRUSTLINE_ESCAPE.md](docs/TRUSTLINE_ESCAPE.md)
+- [x] 4.7 Write what the contract guarantees and who does what: [docs/GUARANTEES.md](docs/GUARANTEES.md). Requiring
+      approval was found to shut out new contract holders (testnet, 1 January 2027)
 
 (Phases 2 and 3 are the kit and the record.)
 
@@ -60,5 +62,4 @@ The kit and record repositories have their own.
 Planned, not started. Details are in the [planned issues](docs/ISSUE_PLAN.md).
 
 - [ ] Run on testnet what a freeze does to a holder with tokens in a liquidity pool
-- [ ] Decide what the contract can promise about a frozen holder's tokens, and what the issuer has to set up
 - [ ] An independent security review of the contract (4.2)
