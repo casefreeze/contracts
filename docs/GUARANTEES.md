@@ -61,7 +61,7 @@ officers, its reviewer or its time limits.
 | Approve a new line | the issuer's key |
 | Approve a new vault or smart wallet, when approval is required | **nobody**, while the contract is the token's admin |
 | Take tokens back | the issuer's key (clawback). CaseFreeze has no such call |
-| Keep a stop of its own past a case | the issuer's key, calling `hold` while the case is open |
+| Keep a stop of its own past a case | the issuer's key, calling `hold` (the kit's `casefreeze hold`) while the case is open |
 
 ## Should an issuer require approval?
 

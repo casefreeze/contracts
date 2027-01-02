@@ -31,7 +31,8 @@
     somebody calls. The issuer can lift the stop sooner with its own key. A holder who deletes an empty line and adds
     it back is not stopped by a hold: only `refreeze` does that, and it needs a case.
   - An account that was already stopped before it had any open case cannot have one opened, so that stop is left alone.
-  - Contracts deployed before 2 January 2027 have no hold.
+  - The [kit](https://github.com/casefreeze/kit) records one with `casefreeze hold` and lifts it with
+    `casefreeze release-held`. Contracts deployed before 2 January 2027 have no hold.
 - **A silent reviewer releases the holder** after the answer time, unless the order is from a court. That is meant to
   protect holders, and it means an issuer has to choose a reviewer who will be there. Somebody still has to send
   `release_unanswered`: nothing runs on a timer.
