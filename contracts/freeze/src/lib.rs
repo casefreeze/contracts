@@ -18,8 +18,11 @@
 //! * A holder has at most one open case that is not from a court, and stays frozen while any of
 //!   their cases is open.
 //! * A holder who re-creates an empty trustline is allowed again. An officer can `refreeze`.
-//! * The admin role goes back only when two officers and the reviewer sign and no case is open, and
-//!   only to the account that issued the asset.
+//! * The issuer can `hold` a holder who is under a case, to say it has also stopped them with its own
+//!   key. Closing their last case then leaves them stopped for `emergency_window` seconds more, and
+//!   after that anyone can `release_held`. A longer stop takes a case.
+//! * The admin role goes back only when two officers and the reviewer sign, no case is open and no
+//!   hold is pending, and only to the account that issued the asset.
 //! * The officers, the reviewer and the time limits never change. To change them, take the admin role
 //!   back and set up a new contract.
 //! * Each change keeps a case stored for 90 days. Anyone can renew it with `keep_alive`.
@@ -30,9 +33,10 @@
 
 mod asset;
 mod cases;
+mod holds;
 mod types;
 
-pub use types::{Case, Config, Ending, Error};
+pub use types::{Case, Config, Ending, Error, Hold};
 
 use soroban_sdk::{
     contract, contractimpl, panic_with_error, token::StellarAssetClient, Address, BytesN, Env, Vec,
@@ -226,6 +230,27 @@ impl CaseFreeze {
         .publish(e);
     }
 
+    /// The issuer says it has stopped `holder` for a reason of its own, so that closing their last
+    /// case does not undo it at once. Only while they are under a case.
+    pub fn hold(e: &Env, issuer: Address, holder: Address, reason: BytesN<32>) {
+        let config = cases::config(e);
+        if !asset::issued_by(e, &config.token, &issuer) {
+            panic_with_error!(e, Error::NotTheIssuer);
+        }
+        issuer.require_auth();
+        holds::record(e, holder, reason);
+    }
+
+    /// Anyone can unfreeze a holder whose cases are closed and whose hold is over.
+    pub fn release_held(e: &Env, holder: Address) {
+        holds::lift(e, holder);
+    }
+
+    /// The issuer's hold on a holder, until it has ended.
+    pub fn held(e: &Env, holder: Address) -> Option<Hold> {
+        holds::get(e, &holder)
+    }
+
     /// Gives the token's admin role back to the asset's issuer, which ends this contract's power
     /// over it. `new_admin` has to be that account: a wrong address could never be undone.
     pub fn hand_back(e: &Env, officer: Address, second: Address, new_admin: Address) {
@@ -233,6 +258,10 @@ impl CaseFreeze {
         config.reviewer.require_auth();
         if cases::all_open(e) > 0 {
             panic_with_error!(e, Error::CasesOpen);
+        }
+        // The contract could never end them afterwards.
+        if holds::pending(e) > 0 {
+            panic_with_error!(e, Error::HoldsPending);
         }
         if !asset::issued_by(e, &config.token, &new_admin) {
             panic_with_error!(e, Error::NotTheIssuer);

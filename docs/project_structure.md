@@ -4,10 +4,10 @@ One organisation, `casefreeze`, with three repositories.
 
 ```text
 contracts/                    this repository
-  contracts/freeze/src/       lib.rs (the calls), cases.rs (storage and who may act), asset.rs, types.rs
+  contracts/freeze/src/       lib.rs (the calls), cases.rs (storage and who may act), holds.rs (the issuer's hold), asset.rs, types.rs
   contracts/test-holder/      a contract that holds tokens, for tests only
   contracts/test-wallet/      a smart wallet that checks its owner's signature, for tests only
-  contracts/freeze/src/test/  mod.rs (setup), appeals.rs, contracts.rs, wallets.rs, handback.rs, limits.rs, records.rs,
+  contracts/freeze/src/test/  mod.rs (setup), appeals.rs, contracts.rs, wallets.rs, handback.rs, holds.rs, limits.rs, records.rs,
                               refreeze.rs, rules.rs, signatures.rs
   scripts/                    test.sh, testnet.sh, freeze-facts.sh, break-check.sh, check_roadmap.py
   .github/                    CI, issue and pull request templates

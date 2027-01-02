@@ -52,6 +52,7 @@ only. None of them has any link to CaseFreeze.
 | FR-8 | Clawback only under a case that has an order, after a notice period | dropped, 27 December 2026: see [ROADMAP](../ROADMAP.md) 1.5 |
 | FR-9 | The issuer can take the freeze power back, with more than one signature | works on testnet: the kit's `prepare-hand-back` |
 | FR-10 | The reviewer cannot overturn a court order | works on testnet |
+| FR-11 | Closing a case does not at once undo a stop the issuer made for its own reason | works on testnet, when the issuer records a hold |
 
 ## What it is not
 

@@ -56,10 +56,12 @@ reads that log and carries what it found from one reading to the next.
 | `appeal` | the holder | built |
 | `decide` | the reviewer | built |
 | `release_unanswered` | nobody, once the reviewer's time has passed | built |
+| `hold` | the token's issuer, only while a case is open | built |
+| `release_held` | nobody, once a hold's time has passed | built |
 | `keep_alive` | anyone | built |
-| `config`, `case`, `case_count`, `open_cases`, `bypassed` | nobody, read only | built |
+| `config`, `case`, `case_count`, `open_cases`, `held`, `bypassed` | nobody, read only | built |
 | `refreeze` | one officer, open case only | built |
-| `hand_back` | two officers and the reviewer, no case open; the role goes to the token's issuer only | built |
+| `hand_back` | two officers and the reviewer, no case open, no hold pending; the role goes to the token's issuer only | built |
 
 ## What one person cannot do
 
@@ -87,6 +89,16 @@ time.
 `answer_time` seconds after there is both an appeal and an order, if there is no answer and the order is not from a
 court, anyone can call `release_unanswered`. From then on the reviewer can still accept the appeal, but can no longer
 uphold the freeze, and an officer cannot apply it again.
+
+## The issuer's hold
+
+The issuer's own key can stop an account outside any case, and the token does not say who stopped it. Closing the last
+case would undo that stop, so the issuer can say it was made: `hold`, with a reason fingerprint, while a case is open.
+The last case then closes without authorizing the account, and `release_held` does it `emergency_window` seconds later.
+The time starts at that close, not when the hold is placed, since nobody knows how long a case will take.
+
+A hold is the one stop with no appeal, so it is as short as the other one, an emergency freeze, and takes no new setting.
+Anything longer is a case. [The limits](LIMITATIONS.md).
 
 ## What the contract cannot do
 

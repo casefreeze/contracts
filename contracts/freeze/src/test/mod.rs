@@ -4,6 +4,7 @@ mod appeals;
 mod contracts;
 mod events;
 mod handback;
+mod holds;
 mod limits;
 mod records;
 mod refreeze;

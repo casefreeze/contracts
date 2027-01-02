@@ -31,7 +31,7 @@ PY
 }
 
 check "a different officer must confirm" lib.rs 'if officer == case.opened_by {' 'if false {'
-check "another open case keeps the freeze" cases.rs 'if left == 0 {' 'if true {'
+check "another open case keeps the freeze" cases.rs 'let last = standing.open == 0;' 'let last = true;'
 check "going around the contract shows" lib.rs 'matches!(token.try_authorized(&holder), Ok(Ok(true)))' 'false'
 check "officers must sign" cases.rs 'who.require_auth();' ''
 check "one officer cannot repeat a freeze" lib.rs 'panic_with_error!(e, Error::TooSoon);' ''
@@ -58,6 +58,18 @@ check "a confirmed case still counts as the one open case" lib.rs $'if court {\n
 check "a court case closing frees no other place" cases.rs $'if !case.court {\n        standing.ordinary = None;' $'if true {\n        standing.ordinary = None;'
 check "nobody without a case counts as going around" lib.rs $'cases::standing(e, &holder).open > 0\n            && matches' 'matches'
 check "a confirmed case stops counting down" lib.rs 'case.expires_at = 0;' ''
-check "the role goes back only to the issuer" lib.rs 'panic_with_error!(e, Error::NotTheIssuer);' ''
+check "the role goes back only to the issuer" lib.rs $'panic_with_error!(e, Error::NotTheIssuer);\n        }\n        StellarAssetClient' $'}\n        StellarAssetClient'
+
+check "only the issuer can hold a holder" lib.rs $'panic_with_error!(e, Error::NotTheIssuer);\n        }\n        issuer.require_auth();' $'}\n        issuer.require_auth();'
+check "the issuer must sign a hold" lib.rs 'issuer.require_auth();' ''
+check "a hold is only for a holder under a case" holds.rs 'panic_with_error!(e, Error::NoOpenCase);' ''
+check "a hold keeps the holder stopped" cases.rs 'last && !holds::outlasts_the_cases(e, &case.holder, config.emergency_window);' 'last;'
+check "a hold's time starts at the last close" holds.rs 'until: 0,' 'until: 1,'
+check "a hold is not lifted early" holds.rs 'panic_with_error!(e, Error::NotExpired);' ''
+check "a hold is not lifted under a case" holds.rs 'panic_with_error!(e, Error::CasesOpen);' ''
+check "a hold that is over ends at the next close" holds.rs $'    end(e, holder);\n    false' $'    true'
+check "a held holder can be put under a new case" cases.rs '&& holds::get(e, &case.holder).is_none()' ''
+check "a holder held twice is counted once" holds.rs 'if get(e, &holder).is_none() {' 'if true {'
+check "no hand-back while a hold is pending" lib.rs 'panic_with_error!(e, Error::HoldsPending);' ''
 
 exit $missed

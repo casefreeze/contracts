@@ -38,6 +38,25 @@ fn only_the_holder_can_appeal() {
 }
 
 #[test]
+fn a_hold_needs_the_issuers_own_signature() {
+    let w = world();
+    w.freeze();
+    let reason = hash(&w.env, 5);
+    let args: Vec<Val> = (w.issuer.clone(), w.holder.clone(), reason.clone()).into_val(&w.env);
+
+    for stranger in [&w.one, &w.holder] {
+        only(&w, stranger, "hold", args.clone());
+        assert!(w.rules.try_hold(&w.issuer, &w.holder, &reason).is_err());
+    }
+    assert_eq!(w.rules.held(&w.holder), None);
+
+    // The issuer is an account here, which cannot be mocked by itself: see who the call asked.
+    w.env.mock_all_auths();
+    w.rules.hold(&w.issuer, &w.holder, &reason);
+    assert_eq!(w.env.auths()[0].0, w.issuer);
+}
+
+#[test]
 fn only_the_reviewer_can_decide() {
     let w = world();
     let case = w.freeze_with_order(false);

@@ -68,6 +68,9 @@ The kit and record repositories have their own.
       leaves them for sale; the full revoke takes the holder out of the pool
       ([docs/LIQUIDITY_POOLS.md](docs/LIQUIDITY_POOLS.md), 1 January 2027)
 
+- [x] 4.13 The issuer can hold a holder it has also stopped itself, so closing the last case leaves them stopped for
+      as long as an emergency freeze lasts (unit tests and testnet, 2 January 2027)
+
 (Phases 2 and 3 are the kit and the record.)
 
 ## Next

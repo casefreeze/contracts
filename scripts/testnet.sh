@@ -142,6 +142,24 @@ refused 'SrcNotAuthorized' "holder sending after losing the appeal" pay
 tx "two officers release after a full revoke" two_release "$ID"
 tx "holder can send again" pay
 
+say "--- the issuer also stops the holder for a reason of its own, and holds it"
+# hold <who signs> <address named as issuer>
+hold() { call "$1" hold --issuer "$2" --holder "$HOLDER" --reason "$(h 'other reason')"; }
+open "two officers freeze with an order" ordered "reason 6" false
+tx "issuer fully revokes, for its own reason" flags --clear-authorize-to-maintain-liabilities
+refused 'Error(Contract, #24)' "an officer holding the holder" hold one "$ONE"
+tx "issuer records a hold" hold issuer "$ISSUER"
+tx "two officers release the case" two_release "$ID"
+recorded "$ID" 3 "released by two officers"
+refused 'SrcNotAuthorized' "held holder sending after the release" pay
+refused 'Error(Contract, #8)' "lifting the hold early" call other release_held --holder "$HOLDER"
+refused 'Error(Contract, #27)' "handing back while a hold is pending" call reviewer hand_back --officer "$RUN-one" --second "$RUN-two" --new_admin "$ISSUER"
+say "waiting $WINDOW s for the hold to end"; sleep $((WINDOW + 10))
+refused 'SrcNotAuthorized' "held holder sending before anyone lifts the hold" pay
+tx "anyone lifts the hold that is over" call other release_held --holder "$HOLDER"
+tx "holder can send again" pay
+refused 'Error(Contract, #25)' "lifting a hold that is gone" call other release_held --holder "$HOLDER"
+
 say "--- a frozen holder deletes the trustline"
 trust() { stellar tx new change-trust --source "$RUN-holder" --line "$ASSET" "$@"; }
 # bypassed_is <true|false> <label>

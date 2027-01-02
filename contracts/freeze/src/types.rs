@@ -25,7 +25,7 @@ pub enum Error {
     TooSoon = 13,
     /// The case has no order yet, so the reviewer cannot uphold it.
     NoOrder = 14,
-    /// The admin role cannot be handed back while anyone is under a case.
+    /// A case is still open: the admin role cannot be handed back, and a hold cannot be ended.
     CasesOpen = 19,
     /// The holder already has an open case that is not from a court.
     AlreadyOpen = 20,
@@ -36,8 +36,14 @@ pub enum Error {
     AnswerTooLate = 22,
     /// There is no appeal whose time to be answered has passed.
     AnswerNotLate = 23,
-    /// The admin role goes back only to the account that issued the asset.
+    /// Only the account that issued the asset can be given the admin role back, or hold a holder.
     NotTheIssuer = 24,
+    /// The holder has no hold to end.
+    NoHold = 25,
+    /// A hold is only for a holder who is under a case.
+    NoOpenCase = 26,
+    /// The admin role cannot be handed back while a hold has not ended.
+    HoldsPending = 27,
 }
 
 #[contracttype]
@@ -106,14 +112,27 @@ pub struct Standing {
     pub cleared_until: u64,
 }
 
+/// The issuer's word that it has stopped a holder for a reason of its own.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Hold {
+    pub reason: BytesN<32>,
+    /// Until when the holder stays stopped once no case is open. Zero until their last case closes.
+    pub until: u64,
+}
+
 #[contracttype]
 pub enum Key {
     Config,
     Next,
     /// How many cases are open in all.
     OpenAll,
+    /// How many holders have a hold that has not ended.
+    HeldAll,
     Case(u64),
     Standing(Address),
+    /// The issuer's hold on this holder.
+    Held(Address),
     /// Until when one officer alone cannot freeze this holder again.
     BlockedUntil(Address),
 }
@@ -168,6 +187,26 @@ pub struct CaseClosed {
     #[topic]
     pub holder: Address,
     pub case_id: u64,
-    /// False when another case still keeps the holder frozen.
+    /// False when another case, or the issuer's hold, still keeps the holder frozen.
     pub unfrozen: bool,
+}
+
+#[contractevent]
+pub struct Held {
+    #[topic]
+    pub holder: Address,
+    pub reason: BytesN<32>,
+}
+
+#[contractevent]
+pub struct HoldStarted {
+    #[topic]
+    pub holder: Address,
+    pub until: u64,
+}
+
+#[contractevent]
+pub struct HoldEnded {
+    #[topic]
+    pub holder: Address,
 }

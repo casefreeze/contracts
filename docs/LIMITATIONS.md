@@ -15,20 +15,23 @@
 - **The issuer's own key still works.** The contract only detects an unfreeze, and only while a case is open. If the
   issuer has switched clawback on for its account, it can also take a holder's tokens with that key, outside any case.
   The record lists both, as far as the network's log still shows them; nothing here prevents them.
-- **A release also undoes a freeze the issuer made itself while a case was open.** The contract can only read whether
-  an account is authorized, not who stopped it, and the full revoke that finishes a freeze is the same operation as a
-  revoke the issuer sends for a reason of its own. So when the last case closes, whether by officers, an appeal or a
-  time limit, the contract authorizes the account again. On testnet a holder the issuer had fully revoked could pay
-  again once two officers released the case. An issuer with a separate reason has to stop the account again after the
-  case closes. An account that was already stopped before it had any open case cannot have one opened, so that freeze
-  is left alone.
-  - **What the issuer can do.** If the other reason is a court or agency order, open it as a second case: the holder
-    stays frozen while any case is open. Otherwise stop the account again after the last case closes. That cannot go
-    in the same transaction as the close, so the holder can send in the time between. The kit's newest code says this
-    when it closes a last case.
-  - **Why the contract does not keep it frozen.** It would have to be told about the other stop. A hold that the issuer
-    alone could set would be a freeze with no reason, end or appeal, inside the contract that exists to give a freeze
-    all three. So this stays a limit, by choice.
+- **A release undoes a stop the issuer made on its own, unless the issuer holds the holder.** The contract can only
+  read whether an account is authorized, not who stopped it, and the full revoke that finishes a freeze is the same
+  operation as a revoke the issuer sends for a reason of its own. So the issuer has to say so. While a case is open it
+  calls `hold` with its own signature and the fingerprint of its reason. When the last case closes, by officers, an
+  appeal or a time limit, the account then stays stopped for as long as an emergency freeze lasts
+  (`emergency_window`). After that anyone can call `release_held`, which authorizes it.
+  - **Without a hold** the account is authorized when the last case closes, as before. On testnet a holder the issuer
+    had fully revoked could pay again once two officers released the case.
+  - **A hold is short on purpose.** It has no appeal and no reviewer, so it lasts only as long as one officer's freeze
+    with no order. A longer stop takes a case, with an order and an appeal, which officers can open during the hold or
+    after it. After a holder wins an appeal, that takes a court order.
+  - **What a hold does not do.** When it has ended, `release_held` authorizes the account even if the issuer still
+    means to stop it; the issuer can stop it again then. Nothing runs on a timer, so the holder stays stopped until
+    somebody calls. The issuer can lift the stop sooner with its own key. A holder who deletes an empty line and adds
+    it back is not stopped by a hold: only `refreeze` does that, and it needs a case.
+  - An account that was already stopped before it had any open case cannot have one opened, so that stop is left alone.
+  - Contracts deployed before 2 January 2027 have no hold.
 - **A silent reviewer releases the holder** after the answer time, unless the order is from a court. That is meant to
   protect holders, and it means an issuer has to choose a reviewer who will be there. Somebody still has to send
   `release_unanswered`: nothing runs on a timer.

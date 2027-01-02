@@ -16,6 +16,8 @@
 - Officers, reviewer and time limits never change. Changing them means handing back and a new contract.
 - The reviewer is not an officer.
 - Never release someone the contract did not freeze.
+- Closing the last case authorizes the holder, unless the issuer holds them. Only the issuer can hold, only while a
+  case is open. A hold lasts as long as an emergency freeze, and no hand-back happens while one is pending.
 - A complete freeze is two transactions: contract freeze, then full revoke by the issuer key.
 - Only fingerprints on-chain. No names, no document text.
 - No server, no database, no Horizon.

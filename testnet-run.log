@@ -1,13 +1,13 @@
-wasm: 17061 bytes
-issuer: GDXCNBJRXGKU3OSAMOZ72UDUYC33IP6D77DTYAUN5N3CVYPIFFSKXTOD
-holder: GCCDW64OAPZ6RM6UKXFPZO2AAXKAYCEXR45X5NXHPKXKQPT2PURIFKSA
+wasm: 19800 bytes
+issuer: GCSD7LQ6DU6OB6LAOS3B3OIKCOUQRK33Q2UX56TTPWPVMDHXDEALKILI
+holder: GAQYQKH4N4YFMEKQUVEYGPBWJTJIJLOFPKTVOWRBW7HCGE76JY4KGMCV
 ok      issuer can freeze holders
 ok      holder trusts FAIR
 ok      other trusts FAIR
 ok      holder receives 1000 units
 ok      holder offers 100 FAIR for XLM
-asset contract: CB5Z2HMSGW2EFTF52AXOUG455DSFVMHJBEP4T4K3XFY6VGT24OGRBZOI
-rules contract: CCFV7E7J7P35OUFALQOZJRP3AX72POAD3EI7LRVR7C35EFSZXZ3PUY6C
+asset contract: CA5BBKT2GFICHMG5NG6BZVS7VFEMFCQACTBFUY22GVY7CCHT6NI7JVX6
+rules contract: CDPG5LB6MJVUW6WBODQES3LDUORKDRGGIBOT6M34QLN6BKDIUWRNGGUG
 ok      asset admin handed to the rules contract
 --- one officer, emergency
 ok      holder can send before any freeze
@@ -43,7 +43,7 @@ ok      two officers release it
 ok      case 3 is recorded as released by two officers
 ok      holder can send again
 --- full revoke by the issuer
-waiting 118 s until the won appeal no longer protects the holder
+waiting 114 s until the won appeal no longer protects the holder
 ok      two officers freeze with an order: case 4
 refused opening a second case beside it -> Error(Contract, #20)
 offers while frozen by the rules: ['90.0000000']
@@ -54,9 +54,24 @@ ok      reviewer refuses the appeal
 refused holder sending after losing the appeal -> SrcNotAuthorized
 ok      two officers release after a full revoke
 ok      holder can send again
+--- the issuer also stops the holder for a reason of its own, and holds it
+ok      two officers freeze with an order: case 5
+ok      issuer fully revokes, for its own reason
+refused an officer holding the holder -> Error(Contract, #24)
+ok      issuer records a hold
+ok      two officers release the case
+ok      case 5 is recorded as released by two officers
+refused held holder sending after the release -> SrcNotAuthorized
+refused lifting the hold early -> Error(Contract, #8)
+refused handing back while a hold is pending -> Error(Contract, #27)
+waiting 90 s for the hold to end
+refused held holder sending before anyone lifts the hold -> SrcNotAuthorized
+ok      anyone lifts the hold that is over
+ok      holder can send again
+refused lifting a hold that is gone -> Error(Contract, #25)
 --- a frozen holder deletes the trustline
 ok      holder sends everything away
-ok      two officers freeze with an order: case 5
+ok      two officers freeze with an order: case 6
 ok      holder deletes the empty trustline
 ok      no trustline, nothing to use (bypassed: false)
 ok      holder adds it again
@@ -67,38 +82,38 @@ ok      holder deletes the trustline again
 ok      two officers can still release the case
 ok      holder adds the trustline back
 --- cooldown over, then going around the rules
-ok      officer one can freeze alone again: case 6
+ok      officer one can freeze alone again: case 7
 refused the same officer confirming -> Error(Contract, #6)
 ok      officer two attaches an order
 bypassed before the issuer acts: false
 ok      issuer unfreezes with its own key, going around the rules
 bypassed after: true
-cases recorded: 6
+cases recorded: 7
 --- officer two loses the key: from here only one and three sign
 --- handing the admin role back
 refused handing back while a case is open -> Error(Contract, #19)
 ok      the two officers who are left release the case
 --- the reviewer does not answer
 ok      holder receives 100 units again
-ok      two officers freeze with an order: case 7
+ok      two officers freeze with an order: case 8
 ok      holder appeals
 refused releasing before the reviewer's time has passed -> Error(Contract, #23)
 waiting 100 s for the reviewer's time to pass
 refused the reviewer upholding too late -> Error(Contract, #22)
 ok      anyone releases the unanswered holder
-ok      case 7 is recorded as released because nobody answered
+ok      case 8 is recorded as released because nobody answered
 ok      holder can send again
 refused freezing again straight away -> Error(Contract, #21)
 refused handing the role to somebody who did not issue the asset -> Error(Contract, #24)
 ok      two officers and the reviewer hand the role back
 ok      the issuer is the admin again
 --- new officers: a new contract, since the people in one never change
-rules contract: CCYL4VQ5BF4XI52XOM24A642DBIOD7TELAQVHSQO4GQ3RH63TUXQNC72
+rules contract: CBYJGEOEIUHMBFIAQ2LFID6QSHKD24AHCI2CKDC3OGKBEPTFZSFRZ4NI
 ok      asset admin handed to the new contract
 ok      the new officer freezes the holder: case 1
 refused frozen holder sending -> SrcNotAuthorized
 refused officer two acting on the new contract -> Error(Contract, #2)
 ok      the new officer withdraws it
 ok      holder can send again
-ok      case 7 is recorded as released because nobody answered, still in the old contract
+ok      case 8 is recorded as released because nobody answered, still in the old contract
 DONE

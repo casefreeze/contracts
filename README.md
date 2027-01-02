@@ -42,6 +42,8 @@ The issuer hands the freeze power to a contract. From then on, a freeze made thr
 - **An appeal.** The holder files it, and a named reviewer answers it. The reviewer cannot uphold a freeze before
   there is an order, and from then has a set time, after which anyone can release the holder. A court order stays with
   the court. A holder who wins cannot simply be frozen again: for a set time that takes a court order.
+- **The issuer's own stop is not lost by accident.** If the issuer also stops a holder for a reason of its own, it can
+  record a hold, and closing the case then leaves the account stopped for a short, set time.
 - **A way out.** The issuer gets the power back with two officers and the reviewer, once no case is open.
 - **Nothing more than freezing.** The contract cannot take a holder's tokens. Its officers, reviewer and time limits
   never change; to change them, the issuer takes the power back and sets up a new contract.
@@ -142,10 +144,10 @@ order is from a court. Nobody but
 the people holding the documents can read them. See
 [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
-## Proven on testnet (1 January 2027)
+## Proven on testnet (2 January 2027)
 
 Contract:
-[`CCFV7E7J…UY6C`](https://stellar.expert/explorer/testnet/contract/CCFV7E7J7P35OUFALQOZJRP3AX72POAD3EI7LRVR7C35EFSZXZ3PUY6C).
+[`CDPG5LB6…GGUG`](https://stellar.expert/explorer/testnet/contract/CDPG5LB6MJVUW6WBODQES3LDUORKDRGGIBOT6M34QLN6BKDIUWRNGGUG).
 Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the contract.
 
 | What happened | Result |
@@ -162,6 +164,8 @@ Full log: [`testnet-run.log`](testnet-run.log). Testnet resets will remove the c
 | One officer tries to release it, then two | refused, then released |
 | The issuer fully revokes a frozen holder | the offer they had standing was gone |
 | The reviewer refuses the appeal | the holder still could not send, until two officers released them |
+| The issuer stops a frozen holder for its own reason and records a hold, then two officers release the case | the holder still could not send; after 90 seconds anyone lifted the hold, and the holder could |
+| An officer tries to record a hold, someone lifts it early, the power is handed back while it is pending | all refused |
 | The issuer unfreezes with its own key | the contract reported the bypass |
 | A frozen holder deletes the empty trustline and adds it back (frozen without the kit, so nothing was left on the line) | allowed again, until an officer applied the case again |
 | One of three officers loses the key | the other two closed the case, and with the reviewer handed the power back |
@@ -196,8 +200,8 @@ guarantee that a holder cannot move tokens by any route.** What is and is not pr
 - Tokens the holder put in a **liquidity pool** can still be bought after the contract's freeze. The issuer's full
   revoke takes the holder out of the pool. [The test](docs/LIQUIDITY_POOLS.md).
 - **Closing the last case authorizes the account again**, even if the issuer stopped it with its own key for a separate
-  reason while the case was open. The contract cannot tell the two apart, so the issuer has to stop it again
-  ([what to do](docs/LIMITATIONS.md)).
+  reason while the case was open: the contract cannot tell the two apart. An issuer that records a **hold** keeps the
+  account stopped past the close, for as long as an emergency freeze lasts ([the limits](docs/LIMITATIONS.md)).
 
 See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 

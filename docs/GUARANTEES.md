@@ -19,7 +19,9 @@ also has unit tests, unless the table says otherwise.
 | With no answer in time, anyone can release the holder, unless the order is from a court | testnet |
 | After an appeal is accepted, or a case with an order ends with its appeal unanswered, only a court order can freeze that holder for the cooldown | testnet |
 | A holder with several cases stays frozen until the last one closes | unit tests only |
-| The token's admin role goes back only with two officers and the reviewer and no open case, and only to the account that issued the token | testnet |
+| The token's admin role goes back only with two officers and the reviewer, no open case and no pending hold, and only to the account that issued the token | testnet |
+| Only the issuer can place a hold, and only while a case is open | testnet |
+| A held holder stays stopped after the last case closes, for as long as an emergency freeze lasts, then anyone can lift the hold | testnet |
 
 The contract has no call that moves, takes, burns or creates a holder's tokens, and none that changes its code, its
 officers, its reviewer or its time limits.
@@ -39,8 +41,9 @@ officers, its reviewer or its time limits.
 - **That anything happens on time.** An expired or unanswered freeze stays until somebody calls to release it.
 - **That the issuer stays out.** The issuer's own key can still unfreeze, fully revoke, approve new lines and, if
   clawback was switched on, take tokens.
-- **That the issuer's own freeze outlasts a case.** Closing the last case authorizes the account again, even if the
-  issuer stopped it for a separate reason while the case was open ([why](LIMITATIONS.md)).
+- **That a stop the issuer made on its own outlasts a case.** Closing the last case authorizes the account again,
+  even if the issuer stopped it for a separate reason while the case was open, unless the issuer placed a hold. A hold
+  lasts only as long as an emergency freeze ([the limits](LIMITATIONS.md)).
 - **That the paper is real.** The contract stores a fingerprint. It cannot check the order, whether it is from a court,
   or whether two officers are two people. Two officers can release any open case, a court-ordered one included.
 - **That `bypassed` catches everything.** It answers true only while a case is open and the holder is authorized right
@@ -58,6 +61,7 @@ officers, its reviewer or its time limits.
 | Approve a new line | the issuer's key |
 | Approve a new vault or smart wallet, when approval is required | **nobody**, while the contract is the token's admin |
 | Take tokens back | the issuer's key (clawback). CaseFreeze has no such call |
+| Keep a stop of its own past a case | the issuer's key, calling `hold` while the case is open |
 
 ## Should an issuer require approval?
 

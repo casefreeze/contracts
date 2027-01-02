@@ -1,7 +1,10 @@
 //! What the contract announces. Anyone watching the network learns of each step from these.
 
 use super::*;
-use crate::types::{Appealed, CaseClosed, Confirmed, Decided, Frozen, HandedBack, Refrozen};
+use crate::types::{
+    Appealed, CaseClosed, Confirmed, Decided, Frozen, HandedBack, Held, HoldEnded, HoldStarted,
+    Refrozen,
+};
 use soroban_sdk::{testutils::Events as _, Event as _};
 
 /// The last call announced exactly these, in this order. Call it before any other call.
@@ -12,6 +15,47 @@ macro_rules! announced {
             std::vec![$($event.to_xdr(&$w.env, &$w.rules.address)),+]
         )
     };
+}
+
+#[test]
+fn a_hold_is_announced_from_start_to_end() {
+    let w = world();
+    let holder = w.holder.clone();
+    let case = w.freeze_with_order(false);
+    w.rules.appeal(&case, &hash(&w.env, 3));
+
+    let reason = hash(&w.env, 5);
+    w.rules.hold(&w.issuer, &holder, &reason);
+    announced!(
+        w,
+        Held {
+            holder: holder.clone(),
+            reason
+        }
+    );
+    // The appeal is accepted, and the issuer's hold still stands.
+    let decision = hash(&w.env, 4);
+    w.rules.decide(&case, &false, &decision);
+    announced!(
+        w,
+        Decided {
+            case_id: 1,
+            upheld: false,
+            decision
+        },
+        HoldStarted {
+            holder: holder.clone(),
+            until: WINDOW
+        },
+        CaseClosed {
+            holder: holder.clone(),
+            case_id: 1,
+            unfrozen: false
+        }
+    );
+    w.wait(WINDOW);
+    w.rules.release_held(&holder);
+    announced!(w, HoldEnded { holder });
 }
 
 #[test]
