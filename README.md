@@ -9,7 +9,7 @@
 [![Documentation](https://img.shields.io/badge/read-documentation-blue)](docs/README.md)
 [![Try it](https://img.shields.io/badge/try%20it-in%20your%20browser-brightgreen)](https://casefreeze.github.io/record/try/)
 
-**Documentation:** [All documents](docs/README.md) · [What a freeze does](docs/FREEZES.md) · [Architecture](docs/ARCHITECTURE.md) ·
+**Documentation:** [Why this exists](#why-this-exists) · [What you get](#what-you-get) · [What it is and isn't](#what-it-is-and-what-it-isnt) · [All documents](docs/README.md) · [What a freeze does](docs/FREEZES.md) · [Architecture](docs/ARCHITECTURE.md) ·
 [Limitations](docs/LIMITATIONS.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 **Built for Stellar.** A Soroban smart contract, written in Rust, that gives the freeze of a Stellar token a reason, a
@@ -20,13 +20,18 @@ second officer, an end and an appeal. Testnet only. Not audited.
 [See example cases on the public record](https://casefreeze.github.io/record/) ·
 [Follow one case, start to finish](#one-case-start-to-finish)
 
-## The problem
+## Why this exists
 
 An issuer of a regulated token on Stellar can freeze a holder's money with one signed transaction.
 The network records that it happened. It does not record why, who else agreed, when it ends, or how the holder can
 object. A holder frozen by mistake can only send an email and wait.
 
-## What this proposes
+Freezes also seldom end. Of 4,163 addresses Tether froze in 2025, 150 (3.6%) had been released by the end of that year,
+[by BlockSec's count](https://blocksec.com/blog/usdt-freeze-stablecoin-compliance-guide). That is another company's token
+on other networks, and many of those addresses may well be scams. It shows how much rests on the first decision.
+[More, with sources](docs/PRD.md#why-now).
+
+## What you get
 
 The issuer hands the freeze power to a contract. From then on, a freeze made through it is a **case**:
 
@@ -52,6 +57,30 @@ stateDiagram-v2
     Ordered --> Closed: two officers release
     Ordered --> Closed: reviewer accepts an appeal, or does not answer in time (not a court order)
 ```
+
+## What makes it different
+
+Compared with an issuer freezing with its own key:
+
+- **The rules are enforced by a contract,** not written in a policy page: who can freeze, how long an unconfirmed freeze
+  lasts, who answers an appeal and by when.
+- **The holder has a say,** with a deadline on the reviewer.
+- **Anyone can check it.** The public record is read from the network, with no key and no server of ours to trust.
+- **No new token.** It works with a Stellar asset whose issuer can already freeze (the "revocable" setting), and the
+  issuer can take the power back.
+
+## What it is, and what it isn't
+
+It is rules, tools and a public record for freezing a regulated token on Stellar.
+
+It is **not**:
+
+- a guarantee that frozen tokens cannot move: [what a freeze does not stop](#what-a-freeze-does-not-stop);
+- a limit on the issuer's own key: the issuer can still act outside the contract, and the record shows only some of it;
+- a court or legal advice: a lawful order outranks the reviewer, and using it does not make an issuer compliant with
+  any law;
+- identity checking;
+- ready for real money: testnet only, and not for mainnet until someone independent has reviewed it.
 
 ## One case, start to finish
 
