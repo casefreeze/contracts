@@ -31,7 +31,6 @@ empty modules they need.
 |---|---|---|
 | Case state badge | a small label for emergency, ordered, closed | a test for each state |
 | Time-left display | how long an unconfirmed freeze had left when the page was made | tested at zero and past |
-| Empty list and stale page | say so when there are no cases, or when the page is over a day old | both visible in tests |
 | Keyboard and screen reader pass on the case page | fix what the check finds | no serious findings |
 
 ## Phase 4: show (1)
