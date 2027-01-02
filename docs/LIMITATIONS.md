@@ -22,6 +22,13 @@
   again once two officers released the case. An issuer with a separate reason has to stop the account again after the
   case closes. An account that was already stopped before it had any open case cannot have one opened, so that freeze
   is left alone.
+  - **What the issuer can do.** If the other reason is a court or agency order, open it as a second case: the holder
+    stays frozen while any case is open. Otherwise stop the account again after the last case closes. That cannot go
+    in the same transaction as the close, so the holder can send in the time between. The kit's newest code says this
+    when it closes a last case.
+  - **Why the contract does not keep it frozen.** It would have to be told about the other stop. A hold that the issuer
+    alone could set would be a freeze with no reason, end or appeal, inside the contract that exists to give a freeze
+    all three. So this stays a limit, by choice.
 - **A silent reviewer releases the holder** after the answer time, unless the order is from a court. That is meant to
   protect holders, and it means an issuer has to choose a reviewer who will be there. Somebody still has to send
   `release_unanswered`: nothing runs on a timer.

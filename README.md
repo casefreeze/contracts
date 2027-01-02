@@ -196,7 +196,8 @@ guarantee that a holder cannot move tokens by any route.** What is and is not pr
 - Tokens the holder put in a **liquidity pool** can still be bought after the contract's freeze. The issuer's full
   revoke takes the holder out of the pool. [The test](docs/LIQUIDITY_POOLS.md).
 - **Closing the last case authorizes the account again**, even if the issuer stopped it with its own key for a separate
-  reason while the case was open. The contract cannot tell the two apart, so the issuer has to stop it again.
+  reason while the case was open. The contract cannot tell the two apart, so the issuer has to stop it again
+  ([what to do](docs/LIMITATIONS.md)).
 
 See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
